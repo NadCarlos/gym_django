@@ -1,4 +1,5 @@
 from django.contrib.auth import login
+from django.conf import settings
 from django.shortcuts import redirect, render
 from django.views import View
 from usuarios.forms import LoginForm
@@ -21,6 +22,16 @@ class LoginView(View):
 
             if not user:
                 return render(request, 'usuarios/login.html', {"form": form})
+
+            if settings.CERMED_INSTANCE == "verano":
+                from gym.instance import VERANO_GROUPS
+
+                if not (user.is_staff or user.is_superuser or tiene_area(user, *VERANO_GROUPS)):
+                    form.add_error(None, "No tiene permisos para acceder a CERMED Verano")
+                    return render(request, 'usuarios/login.html', {"form": form})
+                login(request, user)
+                ingreso_only = solo_areas(user, ["IngresoRehab"])
+                return redirect("check_in_rehab" if ingreso_only and not (user.is_staff or user.is_superuser) else "inicio_rehab")
 
             if not tiene_area(
                 user,

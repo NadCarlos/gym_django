@@ -1,0 +1,36 @@
+{% load static auth_extras %}
+<nav class="navbar navbar-expand-lg navbar-dark verano-nav shadow-sm" aria-label="Navegación de CERMED Verano">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="{% url 'inicio_rehab' %}">
+            <img src="{% static 'public/cermed_sin_fondo_white.png' %}" width="32" height="32" alt="">
+            CERMED <span class="verano-label">Verano</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#veranoNav" aria-controls="veranoNav" aria-expanded="false" aria-label="Abrir navegación">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="veranoNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                {% if user.is_authenticated %}
+                    {% if user.is_superuser or request.user|has_group:"Rehabilitacion" or request.user|has_group:"Profesional" %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'pacientes_rehab_list' True %}">Pacientes</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'profesional_rehab_list' %}">Profesionales</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'profesional_rehab_horas_teoricas_list' %}">Horas teóricas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'obras_sociales' 2 %}">Obras sociales</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'tratamientos' 2 %}">Prestaciones</a></li>
+                    {% endif %}
+                    {% if user.is_superuser or request.user|has_group:"IngresoRehab" %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'check_in_rehab' %}">CheckIn</a></li>
+                    {% endif %}
+                    {% if user.is_staff %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Administración</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'register' %}">Registro</a></li>
+                    {% endif %}
+                    <li class="nav-item"><span class="navbar-text">{{ user.username }}</span></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Desconectar</a></li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Ingresar</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

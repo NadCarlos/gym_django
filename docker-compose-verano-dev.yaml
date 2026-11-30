@@ -1,0 +1,42 @@
+# Local development: docker compose -f docker-compose.yaml -f docker-compose-verano-dev.yaml ...
+services:
+  web_verano:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      CERMED_INSTANCE: verano
+      MYSQL_DATABASE: cermed_verano
+      MYSQL_USER: cermed_verano
+      MYSQL_PASSWORD: ${VERANO_MYSQL_PASSWORD:?Set VERANO_MYSQL_PASSWORD in your local .env}
+      MYSQL_ROOT_PASSWORD: ""
+      MYSQL_SSL_CA: /run/mysql-tls/client/ca.pem
+      DJANGO_SECRET_KEY: ${VERANO_DJANGO_SECRET_KEY:?Set VERANO_DJANGO_SECRET_KEY in your local .env}
+      DJANGO_DEBUG: "True"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:8001,http://127.0.0.1:8001
+      SESSION_COOKIE_SECURE: "False"
+      CSRF_COOKIE_SECURE: "False"
+      SECURE_SSL_REDIRECT: "False"
+      SECURE_HSTS_SECONDS: "0"
+    ports:
+      - "127.0.0.1:8001:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh /app/config/entrypoint.verano.dev.sh
+    volumes:
+      - .:/app
+      - verano_dev_data:/app/gym/var/verano
+      - type: bind
+        source: ${CERMED_MYSQL_TLS_DIR:?Set your local MySQL TLS directory}/client
+        target: /run/mysql-tls/client
+        read_only: true
+        bind:
+          create_host_path: false
+
+volumes:
+  verano_dev_data:

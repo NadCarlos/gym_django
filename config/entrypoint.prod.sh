@@ -1,4 +1,5 @@
-# #!/bin/sh
+#!/bin/sh
+set -eu
 
 # CVE-2026-84243 requires an attacker-controlled LANGUAGE traversal. Keep the
 # application locale fixed before starting cron, Django commands or Gunicorn.
@@ -7,6 +8,12 @@ export LANGUAGE=es_AR:es
 export LC_ALL=es_AR.UTF-8
 
 cd gym
+
+if [ "${CERMED_INSTANCE:-principal}" = "verano" ]; then
+    # Cron does not inherit the container's environment. Never fall back to .env
+    # (which belongs to the principal instance in the shared checkout).
+    python3 /app/config/verano-cron-env.py
+fi
 
 service cron start
 python3 manage.py crontab add

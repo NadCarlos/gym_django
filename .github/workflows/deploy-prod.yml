@@ -196,6 +196,19 @@ jobs:
           docker compose --env-file .env.prod -f docker-compose-prod.yaml exec -T web \
             python gym/manage.py check --deploy
 
+          if sh scripts/compose-prod.sh config --services | grep -qx web_verano; then
+            sh scripts/compose-prod.sh exec -T web_verano python gym/manage.py check --deploy
+            verano_ready=false
+            for attempt in $(seq 1 12); do
+              if curl -fsS https://verano.cermed.com.ar/usuarios/login/ >/dev/null; then
+                verano_ready=true
+                break
+              fi
+              sleep 5
+            done
+            test "$verano_ready" = true
+          fi
+
           for attempt in $(seq 1 12); do
             if curl -fsS "$PROD_HEALTHCHECK_URL" >/dev/null; then
               exit 0

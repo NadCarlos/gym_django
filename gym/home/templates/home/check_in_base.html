@@ -8,7 +8,7 @@
     {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Check In</title>
+    <title>{{ CERMED_NAME }} - CheckIn</title>
     <link rel="icon" type="image/x-icon" href="{% static 'public/cermed_icon.png' %}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
@@ -19,9 +19,11 @@
             background-size: auto 1250px;
         }
     </style>
+    {% if CERMED_VERANO %}<link rel="stylesheet" href="{% static 'css/verano.css' %}">{% endif %}
 </head>
 
-<body class="body">
+<body class="body{% if CERMED_VERANO %} cermed-verano{% endif %}">
+    {% if CERMED_VERANO %}<div class="verano-checkin-brand">CERMED <strong>Verano</strong> · CheckIn</div>{% endif %}
     {% block content %}
     {% endblock %}
 </body>

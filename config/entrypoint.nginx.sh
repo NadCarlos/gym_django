@@ -1,4 +1,5 @@
 #!/bin/sh
+set -eu
 # Entrypoint del contenedor nginx.
 # Registra el cronjob de renovacion de certificados e inicia nginx.
 
@@ -7,6 +8,10 @@
 export LANG=C.UTF-8
 export LANGUAGE=C
 export LC_ALL=C.UTF-8
+
+if [ "${CERMED_VERANO_ENABLED:-false}" = "true" ]; then
+    cp /app/config/verano.nginx.conf /etc/nginx/conf.d/verano.conf
+fi
 
 # Escribir el cron en /etc/cron.d (idempotente: sobreescribe en cada arranque)
 echo "0 3 * * * root /bin/sh /app/config/certbot-renewal.sh >> /var/log/certbot-renewal.log 2>&1" \

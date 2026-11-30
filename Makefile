@@ -1,6 +1,31 @@
 build:
 	docker compose build
 
+VERANO_DEV_COMPOSE = docker compose -f docker-compose.yaml -f docker-compose-verano-dev.yaml
+
+.PHONY: verano-init verano-import verano-up verano-stop verano-logs
+
+# One-time setup against the local MySQL stack; refuses existing database/data.
+verano-init:
+	$(VERANO_DEV_COMPOSE) build web_verano
+	docker compose run --rm --no-deps web python gym/manage.py create_verano_database
+	$(VERANO_DEV_COMPOSE) run --rm --no-deps web_verano python gym/manage.py migrate --noinput
+	docker compose run --rm --no-deps web python gym/manage.py verano_data export /app/backup_data/verano-local-inicial.json
+	$(MAKE) verano-import
+
+# Retry only the final import, using the existing snapshot and empty database.
+verano-import:
+	$(VERANO_DEV_COMPOSE) run --rm --no-deps web_verano python gym/manage.py verano_data import /app/backup_data/verano-local-inicial.json
+
+verano-up:
+	$(VERANO_DEV_COMPOSE) up --build -d web_verano
+
+verano-stop:
+	$(VERANO_DEV_COMPOSE) stop web_verano
+
+verano-logs:
+	$(VERANO_DEV_COMPOSE) logs -f web_verano
+
 CERMED_REHEARSAL_PROJECT ?= cermed-upgrade
 
 .PHONY: upgrade-inventory upgrade-build upgrade-check
@@ -25,22 +50,22 @@ down:
 	docker compose down
 
 prod-up:
-	docker compose --env-file .env.prod -f docker-compose-prod.yaml up --build -d
+	sh scripts/compose-prod.sh up --build -d
 
 prod-config:
-	docker compose --env-file .env.prod -f docker-compose-prod.yaml config --quiet
+	sh scripts/compose-prod.sh config --quiet
 
 prod-deploy:
-	docker compose --env-file .env.prod -f docker-compose-prod.yaml up --build -d
+	sh scripts/compose-prod.sh up --build -d
 
 prod-status:
-	docker compose --env-file .env.prod -f docker-compose-prod.yaml ps
+	sh scripts/compose-prod.sh ps
 
 prod-down:
-	docker compose --env-file .env.prod -f docker-compose-prod.yaml down
+	sh scripts/compose-prod.sh down
 
 prod-restart:
-	docker compose --env-file .env.prod -f docker-compose-prod.yaml restart
+	sh scripts/compose-prod.sh restart
 
 run:
 	docker compose build && docker compose up

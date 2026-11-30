@@ -1,0 +1,56 @@
+# Loaded by scripts/compose-prod.sh only when CERMED_VERANO_ENABLED=true.
+services:
+  web_verano:
+    cap_drop: [SYS_ADMIN]
+    security_opt: [no-new-privileges:true]
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    environment:
+      CERMED_INSTANCE: verano
+      MYSQL_DATABASE: cermed_verano
+      MYSQL_USER: cermed_verano
+      MYSQL_PASSWORD: ${VERANO_MYSQL_PASSWORD:?Set the exclusive Verano database password}
+      MYSQL_ROOT_PASSWORD: ""
+      MYSQL_SSL_CA: /run/mysql-tls/client/ca.pem
+      DJANGO_SECRET_KEY: ${VERANO_DJANGO_SECRET_KEY:?Set a different secret key for Verano}
+      DJANGO_DEBUG: "False"
+      DJANGO_ALLOWED_HOSTS: verano.cermed.com.ar,localhost,127.0.0.1
+      DJANGO_CSRF_TRUSTED_ORIGINS: https://verano.cermed.com.ar
+      SESSION_COOKIE_SECURE: "True"
+      CSRF_COOKIE_SECURE: "True"
+      SECURE_SSL_REDIRECT: "True"
+      SECURE_CONTENT_TYPE_NOSNIFF: "True"
+    command: sh /app/config/entrypoint.prod.sh
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - verano_data:/app/gym/var/verano
+      - type: bind
+        source: ${CERMED_MYSQL_TLS_DIR:?Set the MySQL TLS directory}/client
+        target: /run/mysql-tls/client
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${CERMED_MYSQL_TLS_DIR:?Set the MySQL TLS directory}/client/client.cnf
+        target: /etc/mysql/conf.d/cermed-tls.cnf
+        read_only: true
+        bind:
+          create_host_path: false
+
+  nginx:
+    environment:
+      CERMED_VERANO_ENABLED: "true"
+    volumes:
+      - verano_data:/app/verano:ro
+    depends_on:
+      - web_verano
+
+volumes:
+  verano_data:

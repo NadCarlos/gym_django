@@ -35,6 +35,7 @@ from rehabilitacion.views.profesional_rehab import(
     ProfesionalRehabCreate,
     ProfesionalRehabCreateFromExistent,
     ProfesionalRehabUpdate,
+    ProfesionalRehabDelete,
 )
 
 from rehabilitacion.views.tratamiento_profesional_rehab import(
@@ -179,6 +180,7 @@ pacientes = [
 ]
 
 profesionales = [
+    path('profesionales/delete/<int:id>', ProfesionalRehabDelete.as_view(), name='profesional_rehab_delete'),
     path(route='profesionales/list',view=ProfesionalRehabList.as_view(), name='profesional_rehab_list'),
     path(route='profesionales/horas_teoricas',view=HorasTeoricasProfesionalRehabList.as_view(), name='profesional_rehab_horas_teoricas_list'),
     path(route='profesionales/detail/<int:id>',view=ProfesionalRehabDetail.as_view(), name='profesional_rehab_detail'),
