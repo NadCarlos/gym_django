@@ -8,7 +8,7 @@
     "Dockerfile.prod": "18199fefbd42966b36f1248e88109dc5bbd1b0e27945ea84263fd84511bca0f8",
     "Dockerfile.nginx": "bfce7720a00b9d1718f8a3c88b1853d09c40239640eac31ecee5841f15f99c1a",
     "Dockerfile.mysql": "a8653216e38389cbf65b5d3412795c85dc807970e4104a96a0dee4066143ea73",
-    "docker-compose-prod.yaml": "73f75fc4de71112b7d55d01d5329a746883b536f899408435fb47a1a0e1c4818",
+    "docker-compose-prod.yaml": "e36dfe782e42b4ec906ef419c8f032266b09880c2875d371f24951493fb8ba59",
     "requirements-prod.txt": "edb8613f52762ec5ca99a35c4057512e09a9511944e009f37c596cf2880b2180",
     "requirements-certbot.txt": "8ffa3915a8efa3ff43f0c21f73f3c425cf1fbc48a826061d7217f30c86fb1747",
     "config/dpkg-runtime-excludes": "3ceab233bf638012f46a0f5033db0d1829b921694d5f3be302eeb36d2b36296b",

@@ -282,8 +282,18 @@ su SAN; el certificado inicial del corte solo incluía los destinos internos.
 El administrador puede entregar al analista únicamente el certificado público
 `client/ca.pem`; el analista no necesita una cuenta SSH. No copiar claves privadas
 al cliente ni desactivar la verificación. Comprobar lectura y escritura durante la
-ventana. MySQL rechazará conexiones TCP sin cifrar; las conexiones locales por
-socket utilizadas para mantenimiento siguen disponibles.
+ventana. Las conexiones locales por socket utilizadas para mantenimiento siguen
+disponibles.
+
+**Excepción de compatibilidad autorizada — 2026-12-01:** producción conserva
+`--require-secure-transport=OFF` y `--mysql-native-password=ON` para el acceso
+administrativo existente. TLS sigue disponible y los clientes de la aplicación
+mantienen su verificación, pero el servidor ya no exige cifrado globalmente.
+Las cuentas sin una restricción propia de TLS pueden conectarse sin cifrado.
+Habilitar el plugin antiguo no cambia automáticamente el plugin de las cuentas.
+Esta reducción de seguridad fue aceptada explícitamente; no equivale a una
+recomendación ni confirma el cifrado, permisos o firewall de un cliente externo.
+La configuración TLS de DBeaver indicada arriba sigue siendo la recomendada.
 
 ### Ejecutar el corte
 

@@ -1,3 +1,25 @@
+# Compatibilidad de acceso administrativo MySQL — 2026-12-01
+
+Se revisó el cambio de `docker-compose-prod.yaml` del commit `75ce25d`:
+`--require-secure-transport=OFF` y `--mysql-native-password=ON`. El responsable
+del sistema confirmó explícitamente conservar ambos ajustes aun con el riesgo
+de permitir conexiones sin cifrado y autenticación antigua. El puerto 3308,
+los certificados montados y la verificación TLS de la aplicación no se modifican.
+No se verificaron permisos de cuentas, firewall ni conexiones externas reales.
+
+Se actualiza únicamente el hash de Compose en la política para vincular esa
+configuración exacta. No se amplían excepciones de CVE ni se modifican el
+evaluador, los tests o los filtros del escáner. Cambios posteriores de runtime
+seguirán invalidando la política. La aceptación del transporte menos restrictivo
+no demuestra ausencia de vulnerabilidades ni autoriza otros riesgos nuevos.
+
+Validación local: los tres errores de vinculación se reprodujeron y las 19
+pruebas del gate/build runner pasan tras la corrección. No se ejecutaron build,
+escaneo de imágenes ni prueba de acceso remoto. `check-mysql-client.sh` conserva
+su fixture aislada con transporte seguro obligatorio: comprueba clientes TLS y
+el rechazo de TCP sin cifrar en ese perfil, no esa garantía en producción.
+Las instrucciones operativas registran la excepción en `UPGRADE-2026.md`.
+
 # Integración de CERMED Verano — 2026-12-01
 
 Se revisó el runtime incorporado en `28a7ee9` contra las condiciones de la
