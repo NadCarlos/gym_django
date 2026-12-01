@@ -15,7 +15,8 @@ services:
       - --ssl-ca=/run/mysql-tls/server/ca.pem
       - --ssl-cert=/run/mysql-tls/server/server-cert.pem
       - --ssl-key=/run/mysql-tls/server/server-key.pem
-      - --require-secure-transport=ON
+      - --require-secure-transport=OFF
+      - --mysql-native-password=ON
     env_file:
       - .env.prod
     environment:
@@ -110,3 +111,4 @@ volumes:
     name: ${CERMED_MYSQL84_VOLUME:?Set the restored MySQL 8.4 volume before deployment}
   backup_data:
   logs:
+
