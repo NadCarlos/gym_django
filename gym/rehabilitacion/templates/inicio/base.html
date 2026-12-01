@@ -9,7 +9,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CERMED - Rehabilitación</title>
+    <title>{{ CERMED_NAME }} - Rehabilitación</title>
     <link rel="icon" type="image/x-icon" href="{% static 'public/cermed_icon.png' %}">
     <script src="https://cdn.jsdelivr.net/npm/@floating-ui/core@1.6.8"></script>
     <script src="https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.6.12"></script>
@@ -36,9 +36,13 @@
             border-radius: 0.5rem;
         }
     </style>
+    {% if CERMED_VERANO %}<link rel="stylesheet" href="{% static 'css/verano.css' %}">{% endif %}
 </head>
 
-<body>
+<body{% if CERMED_VERANO %} class="cermed-verano"{% endif %}>
+    {% if CERMED_VERANO %}
+        {% include "home/verano_nav.html" %}
+    {% else %}
     <nav class="navbar navbar-expand-lg navbar-custom shadow-sm">
         <div class="container-fluid">
             <!-- Marca -->
@@ -128,6 +132,7 @@
             </div>
         </div>
     </nav>
+    {% endif %}
 
     <div class="container-fluid py-4">
         {% if messages %}

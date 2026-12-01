@@ -64,10 +64,11 @@
             <a href="{% url 'disponibilidad_profesional_rehab' profesional.id %}" class="btn btn-outline-primary w-100 mb-2">
                 <i class="bi bi-clock me-2"></i> Disponibilidad
             </a>
-            <a href="{% url 'profesional_delete' profesional.id %}" class="btn btn-danger w-100 mb-2"
-                onclick="return confirm('Esto va a borrar el Profesional');">
-                <i class="bi bi-trash me-2"></i> Eliminar
-            </a>
+            <form method="post" action="{% url 'profesional_rehab_delete' profesional.id %}"
+                onsubmit="return confirm('Esto va a dar de baja al Profesional');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger w-100 mb-2"><i class="bi bi-trash me-2"></i> Eliminar</button>
+            </form>
             {% endif %}
         </div>
     </div>

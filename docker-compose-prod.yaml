@@ -85,6 +85,8 @@ services:
       context: .
       dockerfile: Dockerfile.nginx
     restart: unless-stopped
+    environment:
+      CERMED_VERANO_ENABLED: ${CERMED_VERANO_ENABLED:-false}
     ports:
       - "80:80"
       - "443:443"

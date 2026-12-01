@@ -1,0 +1,66 @@
+/* Scoped to the independent Verano instance. Dark turquoise keeps white text legible. */
+.cermed-verano {
+    --verano-turquesa: #006d70;
+    --verano-turquesa-hover: #005457;
+    --verano-coral: #ffb09c;
+    --verano-tinta: #173d40;
+    --bs-primary: #006d70;
+    --bs-primary-rgb: 0, 109, 112;
+    color: var(--verano-tinta);
+    background: #f3faf8 !important;
+    background-image: none !important;
+}
+.cermed-verano .verano-nav {
+    background: var(--verano-turquesa);
+    border-bottom: 5px solid var(--verano-coral);
+}
+.cermed-verano .verano-label {
+    display: inline-block;
+    margin-left: .25rem;
+    padding: .15rem .65rem;
+    border-radius: 1rem;
+    background: var(--verano-coral);
+    color: #4b2720;
+}
+.cermed-verano .navbar-dark .nav-link,
+.cermed-verano .navbar-dark .navbar-text { color: #fff; }
+.cermed-verano .navbar-dark .nav-link:hover { text-decoration: underline; }
+.cermed-verano .btn-primary,
+.cermed-verano .card-header[style] {
+    background-color: var(--verano-turquesa) !important;
+    border-color: var(--verano-turquesa) !important;
+    color: #fff;
+}
+.cermed-verano .btn-primary:hover,
+.cermed-verano .btn-primary:focus {
+    background-color: var(--verano-turquesa-hover) !important;
+    border-color: var(--verano-turquesa-hover) !important;
+}
+.cermed-verano .btn-outline-primary {
+    color: var(--verano-turquesa);
+    border-color: var(--verano-turquesa);
+}
+.cermed-verano .btn-outline-primary:hover,
+.cermed-verano .btn-outline-primary:active {
+    color: #fff;
+    background: var(--verano-turquesa);
+}
+.cermed-verano .card { border-color: #c8e2dc; }
+.cermed-verano .form-control:focus,
+.cermed-verano .form-select:focus {
+    border-color: var(--verano-turquesa);
+    box-shadow: 0 0 0 .2rem #006d7033;
+}
+.cermed-verano .verano-checkin-brand {
+    padding: .8rem 1rem;
+    background: var(--verano-turquesa);
+    border-bottom: 5px solid var(--verano-coral);
+    color: #fff;
+    text-align: center;
+    font-size: 1.4rem;
+}
+.cermed-verano .verano-checkin-brand strong { color: var(--verano-coral); }
+@media print {
+    .cermed-verano .verano-nav { display: none; }
+    .cermed-verano { background: #fff !important; }
+}

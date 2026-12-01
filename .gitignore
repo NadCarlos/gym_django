@@ -151,6 +151,7 @@ Thumbs.db
 # Django runtime output
 # Keep app source assets under gym/*/static/ tracked.
 /gym/staticfiles/
+/gym/var/
 /gym/media/
 /media/
 /backup_data/

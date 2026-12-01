@@ -63,7 +63,7 @@ class ProfesionalList(View):
 
 
 @method_decorator(login_required(login_url='login'), name='dispatch')
-@method_decorator(requiere_areas("Gimnasio"), name="dispatch")
+@method_decorator(requiere_areas("Gimnasio", "Rehabilitacion", "Profesional"), name="dispatch")
 class ProfesionalesToCsv(View):
 
     def get(self, request, area):

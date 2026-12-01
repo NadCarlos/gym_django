@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 from django.contrib.auth import (
     authenticate,
 )
@@ -18,6 +19,13 @@ class UserRegisterForm(UserCreationForm):
     class Meta:
         model = User
         fields = ['username', 'email', 'password1', 'password2', 'first_name', 'last_name', 'grupo']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if settings.CERMED_INSTANCE == "verano":
+            from gym.instance import VERANO_GROUPS
+
+            self.fields["grupo"].queryset = Group.objects.filter(name__in=VERANO_GROUPS)
 
     def clean_email(self):
         email = self.cleaned_data.get('email')

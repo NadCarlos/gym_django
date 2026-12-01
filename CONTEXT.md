@@ -4,6 +4,10 @@ CERMED Gym Admin is the internal backoffice for administrative, financial and re
 
 ## Language
 
+**CERMED Verano**:
+La operación de rehabilitación de verano de CERMED, que continúa habilitada después de la temporada y mantiene sus registros independientes de la operación principal.
+_Avoid_: Copia temporal, entorno de pruebas
+
 **CERMED**:
 The medical and rehabilitation business that uses this backoffice to manage patients, agendas, attendance, treatments and financial operations.
 _Avoid_: Gym, generic clinic, tenant

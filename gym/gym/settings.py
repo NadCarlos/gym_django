@@ -3,6 +3,7 @@ from pathlib import Path
 
 import environ # type: ignore
 import sentry_sdk # type: ignore
+from django.core.exceptions import ImproperlyConfigured
 from django.contrib.messages import constants as message_constants
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN", "")
@@ -48,6 +49,12 @@ env = environ.Env(
 )
 environ.Env.read_env(ENV_FILE)
 
+CERMED_INSTANCE = env("CERMED_INSTANCE", default="principal")
+if CERMED_INSTANCE not in {"principal", "verano"}:
+    raise ImproperlyConfigured("CERMED_INSTANCE debe ser principal o verano")
+if CERMED_INSTANCE == "verano" and env("MYSQL_DATABASE") != "cermed_verano":
+    raise ImproperlyConfigured("Verano requiere MYSQL_DATABASE=cermed_verano")
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
@@ -84,7 +91,7 @@ SECURE_PROXY_SSL_HEADER = (
 
 INSTALLED_APPS = [
     # Default Apps
-    "django.contrib.admin",
+    "gym.admin_config.CermedAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -108,6 +115,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "gym.instance.InstanceBoundaryMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -129,6 +137,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "gym.instance.instance_context",
             ],
         },
     },
@@ -262,6 +271,15 @@ STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+
+if CERMED_INSTANCE == "verano":
+    # These paths are never shared with the principal instance, even for backups.
+    STATIC_ROOT = BASE_DIR / "var" / "verano" / "staticfiles"
+    MEDIA_ROOT = BASE_DIR / "var" / "verano" / "media"
+    STORAGES["dbbackup"]["OPTIONS"]["location"] = BASE_DIR / "var" / "verano" / "backup_data"
+    SESSION_COOKIE_NAME = "cermed_verano_sessionid"
+    CSRF_COOKIE_NAME = "cermed_verano_csrftoken"
+    CRONTAB_COMMAND_PREFIX = ". /run/cermed-verano.env &&"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field

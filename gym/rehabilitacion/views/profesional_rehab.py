@@ -7,7 +7,7 @@ from django.http import HttpResponse
 from django.views import View
 from django.utils.decorators import method_decorator
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from utils.decorators import requiere_areas
 
 from administracion.filters import ProfesionalFilter
@@ -31,6 +31,21 @@ profesionalAreaRepo = ProfesionalAreaRepository()
 areaRepo = AreaRepository()
 asistenciaTeoricaRepo = AsistenciaRehabTeoricaRepository()
 REHABILITACION_AREA_ID = 2
+
+
+@method_decorator(login_required(login_url='login'), name='dispatch')
+@method_decorator(requiere_areas("Rehabilitacion"), name="dispatch")
+class ProfesionalRehabDelete(View):
+    http_method_names = ["post"]
+
+    def post(self, request, id):
+        from administracion.models import Profesional
+
+        profesional = get_object_or_404(
+            Profesional, pk=id, profesional_area__id_area_id=REHABILITACION_AREA_ID,
+        )
+        profesionalRepo.delete_by_activo(profesional=profesional)
+        return redirect("profesional_rehab_list")
 
 
 @method_decorator(login_required(login_url='login'), name='dispatch')
