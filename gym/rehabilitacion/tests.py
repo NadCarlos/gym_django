@@ -1190,3 +1190,54 @@ class PacientesRehabProfesionalTests(SimpleTestCase):
                 self.assertTrue(context["form"].is_valid())
                 self.assertEqual(context["form"].cleaned_data[field], "Perez")
                 self.assertFalse(context["pacientes"].query.is_empty())
+
+
+class ResumenAsistenciasTests(TestCase):
+    setUpTestData = classmethod(AgendaProfesionalRehabQueryTests.setUpTestData.__func__)
+    create_agendas = AgendaProfesionalRehabQueryTests.create_agendas
+
+    def test_hours_are_independent_inclusive_and_keep_inactive_agendas(self):
+        from decimal import Decimal
+        from rehabilitacion.models import AsistenciaRehab, AsistenciaRehabTeorica
+        from rehabilitacion.services.resumen_asistencias import resumen_asistencias_pacientes
+
+        self.create_agendas(2)
+        agenda = AgendaRehab.objects.first()
+        agenda.activo = False
+        agenda.tiempo = Decimal("1.50")
+        agenda.save()
+        for model, days in (
+            (AsistenciaRehabTeorica, [1, 30]),
+            (AsistenciaRehab, [1, 15, 30]),
+        ):
+            for day in days:
+                record = model.objects.create(id_agenda_rehab=agenda)
+                model.objects.filter(pk=record.pk).update(fecha=date(2026, 11, day))
+            outside = model.objects.create(id_agenda_rehab=agenda)
+            model.objects.filter(pk=outside.pk).update(fecha=date(2026, 12, 1))
+        with self.assertNumQueries(4):
+            rows = resumen_asistencias_pacientes(date(2026, 11, 1), date(2026, 11, 30))
+        self.assertEqual(rows[0]["horas_teoricas"], Decimal("3.00"))
+        self.assertEqual(rows[0]["horas_reales"], Decimal("4.50"))
+        self.assertEqual(rows[0]["porcentaje"], 150)
+        self.assertEqual(rows[0]["color"], "success")
+        self.assertIsNone(rows[1]["porcentaje"])
+
+
+class ResumenAsistenciasViewTests(SimpleTestCase):
+    @patch("rehabilitacion.views.pacientes_rehab.resumen_asistencias_pacientes", return_value=[])
+    @patch("rehabilitacion.views.pacientes_rehab.timezone.localdate", return_value=date(2026, 11, 15))
+    def test_default_month_and_invalid_range(self, today, summary):
+        from rehabilitacion.views.pacientes_rehab import ResumenAsistenciasPacientesRehab
+
+        request = RequestFactory().get("/")
+        request.user = SimpleNamespace(is_authenticated=True, is_superuser=True)
+        response = ResumenAsistenciasPacientesRehab.as_view()(request)
+        self.assertEqual(response.status_code, 200)
+        summary.assert_called_once_with(fecha_desde=date(2026, 11, 1), fecha_hasta=date(2026, 11, 30))
+        summary.reset_mock()
+        request = RequestFactory().get("/", {"fecha_desde": "2026-11-30", "fecha_hasta": "2026-11-01"})
+        request.user = SimpleNamespace(is_authenticated=True, is_superuser=True)
+        response = ResumenAsistenciasPacientesRehab.as_view()(request)
+        summary.assert_not_called()
+        self.assertContains(response, "La fecha desde debe ser anterior")

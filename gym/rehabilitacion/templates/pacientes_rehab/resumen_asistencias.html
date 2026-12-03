@@ -1,0 +1,54 @@
+{% extends 'inicio/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-4">
+        <h2 class="text-primary mb-0">Resumen de Asistencias</h2>
+        <a href="{% url 'pacientes_rehab_list' True %}" class="btn btn-outline-secondary">Volver a pacientes</a>
+    </div>
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get">
+                {{ form.non_field_errors }}
+                <div class="row g-3 align-items-end">
+                    {% for field in form %}
+                    <div class="col-sm-6 col-lg-4">
+                        <label for="{{ field.id_for_label }}" class="form-label fw-bold">{{ field.label }}</label>
+                        {{ field }}{{ field.errors }}
+                    </div>
+                    {% endfor %}
+                    <div class="col-lg-4 d-flex gap-2">
+                        <button class="btn btn-primary" type="submit">Filtrar</button>
+                        <a href="{% url 'resumen_asistencias_rehab' %}" class="btn btn-outline-secondary">Mes actual</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% if form.is_valid %}
+    <p>Período: <strong>{{ form.cleaned_data.fecha_desde|date:'d/m/Y' }} al {{ form.cleaned_data.fecha_hasta|date:'d/m/Y' }}</strong> · {{ pacientes|length }} pacientes</p>
+    <div class="table-responsive shadow-sm">
+        <table class="table table-hover table-bordered align-middle">
+            <caption>Horas y porcentaje de asistencia por paciente en el período seleccionado.</caption>
+            <thead class="table-light"><tr>
+                <th scope="col">Paciente</th><th scope="col" class="text-end">Horas teóricas</th>
+                <th scope="col" class="text-end">Horas reales</th><th scope="col" class="text-end">Asistencia</th>
+            </tr></thead>
+            <tbody>
+                {% for paciente in pacientes %}
+                <tr>
+                    <th scope="row" class="fw-normal">{{ paciente.apellido }}, {{ paciente.nombre }}</th>
+                    <td class="text-end">{{ paciente.horas_teoricas|floatformat:2 }}</td>
+                    <td class="text-end">{{ paciente.horas_reales|floatformat:2 }}</td>
+                    <td class="text-end">
+                        <span class="badge bg-{{ paciente.color }} {% if paciente.color == 'warning' %}text-dark{% endif %}">
+                        {% if paciente.porcentaje != None %}{{ paciente.porcentaje|floatformat:1 }} %{% else %}Sin horas teóricas{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}<tr><td colspan="4" class="text-center text-muted">No se encontraron pacientes.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

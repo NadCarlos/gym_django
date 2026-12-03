@@ -7,6 +7,7 @@ from rehabilitacion.views.inicio.index import(
 
 from rehabilitacion.views.pacientes_rehab import(
     PacientesRehabList,
+    ResumenAsistenciasPacientesRehab,
     PacienteRehabDetail,
     PacienteRehabHistorialAsistencias,
     PacienteRehabFichaPDF,
@@ -176,6 +177,7 @@ pacientes = [
     #path(route='pacientes/bulk_add',view=PacientesRehabBulkAdd.as_view(), name='bulk_add'),
     #path(route='pacientes/pacientes_activos_swap',view=PacientesActivosSwap.as_view(), name='pacientes_activos_swap'),
     path(route='pacientes/delete/<int:id>',view=PacienteRehabDelete.as_view(), name='paciente_rehab_delete'),
+    path("pacientes/resumen_asistencias/", ResumenAsistenciasPacientesRehab.as_view(), name="resumen_asistencias_rehab"),
     path(route='pacientes/asistencias_list/',view=AsistenciasPacientesRehabList.as_view(), name='asistencias_rehab_list'),
 ]
 

@@ -1,3 +1,4 @@
+from calendar import monthrange
 from collections import defaultdict
 
 from django.views import View
@@ -51,6 +52,7 @@ from rehabilitacion.repositories.agenda_rehab import AgendaRehabRepository
 from rehabilitacion.repositories.asistencia import AsistenciaRehabRepository
 from rehabilitacion.repositories.situacion import PacienteRehabilitacionSituacionRepository
 from rehabilitacion.services.ficha_ingreso_pdf import render_ficha_ingreso_pdf
+from rehabilitacion.services.resumen_asistencias import resumen_asistencias_pacientes
 
 
 estadoCertificadoRepo = EstadoCertificadoRepository()
@@ -220,6 +222,25 @@ class PacientesRehabList(View):
             )
         )
     
+
+@method_decorator(login_required(login_url='login'), name='dispatch')
+@method_decorator(requiere_areas("Rehabilitacion", "Profesional"), name="dispatch")
+class ResumenAsistenciasPacientesRehab(View):
+    http_method_names = ["get"]
+
+    def get(self, request):
+        hoy = date.today()
+        form = HistorialAsistenciasRehabForm(data={
+            "fecha_desde": request.GET.get("fecha_desde", hoy.replace(day=1).isoformat()),
+            "fecha_hasta": request.GET.get(
+                "fecha_hasta", hoy.replace(day=monthrange(hoy.year, hoy.month)[1]).isoformat(),
+            ),
+        })
+        pacientes = resumen_asistencias_pacientes(**form.cleaned_data) if form.is_valid() else []
+        return render(request, "pacientes_rehab/resumen_asistencias.html", {
+            "form": form, "pacientes": pacientes,
+        })
+
 
 @method_decorator(login_required(login_url='login'), name='dispatch')
 @method_decorator(requiere_areas("Rehabilitacion", "Profesional"), name="dispatch")
