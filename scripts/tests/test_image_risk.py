@@ -135,6 +135,35 @@ class RiskPolicyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Runtime changed"):
                 read_policy(path, root)
 
+    def test_verano_runtime_changes_require_a_new_review(self):
+        repository = Path(__file__).resolve().parents[2]
+        policy = json.loads((repository / "config/reviewed-image-risk.json").read_text())
+        summer_files = (
+            "docker-compose-verano.yaml",
+            "config/verano.nginx.conf",
+            "config/verano-cron-env.py",
+            "scripts/compose-prod.sh",
+        )
+        self.assertTrue(set(summer_files) <= policy["reviewed_files"].keys())
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in policy["reviewed_files"]:
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((repository / name).read_bytes())
+            path = root / "policy.json"
+            path.write_text(json.dumps(policy))
+            read_policy(path, root)
+            for name in summer_files:
+                with self.subTest(runtime=name):
+                    runtime = root / name
+                    original = runtime.read_bytes()
+                    runtime.write_bytes(original + b"\n# Unreviewed runtime change\n")
+                    with self.assertRaisesRegex(ValueError, "Runtime changed"):
+                        read_policy(path, root)
+                    runtime.write_bytes(original)
+            read_policy(path, root)
+
     def test_repository_policy_accepts_authorized_gettext_risk_exactly(self):
         root = Path(__file__).resolve().parents[2]
         policy = read_policy(root / "config/reviewed-image-risk.json", root)

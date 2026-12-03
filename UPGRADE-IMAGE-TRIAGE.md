@@ -1,3 +1,53 @@
+# Compatibilidad de acceso administrativo MySQL — 2026-12-01
+
+Se revisó el cambio de `docker-compose-prod.yaml` del commit `75ce25d`:
+`--require-secure-transport=OFF` y `--mysql-native-password=ON`. El responsable
+del sistema confirmó explícitamente conservar ambos ajustes aun con el riesgo
+de permitir conexiones sin cifrado y autenticación antigua. El puerto 3308,
+los certificados montados y la verificación TLS de la aplicación no se modifican.
+No se verificaron permisos de cuentas, firewall ni conexiones externas reales.
+
+Se actualiza únicamente el hash de Compose en la política para vincular esa
+configuración exacta. No se amplían excepciones de CVE ni se modifican el
+evaluador, los tests o los filtros del escáner. Cambios posteriores de runtime
+seguirán invalidando la política. La aceptación del transporte menos restrictivo
+no demuestra ausencia de vulnerabilidades ni autoriza otros riesgos nuevos.
+
+Validación local: los tres errores de vinculación se reprodujeron y las 19
+pruebas del gate/build runner pasan tras la corrección. No se ejecutaron build,
+escaneo de imágenes ni prueba de acceso remoto. `check-mysql-client.sh` conserva
+su fixture aislada con transporte seguro obligatorio: comprueba clientes TLS y
+el rechazo de TCP sin cifrar en ese perfil, no esa garantía en producción.
+Las instrucciones operativas registran la excepción en `UPGRADE-2026.md`.
+
+# Integración de CERMED Verano — 2026-12-01
+
+Se revisó el runtime incorporado en `28a7ee9` contra las condiciones de la
+aceptación existente. Los entrypoints conservan los locales fijos antes de
+iniciar procesos. El servicio Verano conserva `SYS_ADMIN` eliminado y
+`no-new-privileges`, sin publicar puertos del backend. Su archivo de entorno
+para cron usa una ruta fija, permisos de creación 0600 y valores escapados
+con `shlex.quote`; no se identificó una entrada HTTP al entorno del proceso
+en los cambios revisados. No se agregan procesadores Perl ni de archivos.
+
+Se actualizan cuatro hashes existentes: Compose de producción, ambos
+entrypoints y settings. Se vinculan además el overlay Compose de Verano,
+su configuración Nginx, el generador de entorno de cron y `compose-prod.sh`.
+No se modifican CVE, paquetes, versiones, roles ni estados aceptados; tampoco
+el evaluador o los filtros del escáner. Esta revisión del cambio no constituye
+un nuevo escaneo de imágenes ni una comprobación de avisos del proveedor.
+
+Se retiran de `cermed.conf` los bloques temporales que devolvían 503: duplicaban
+el hostname de `config/verano.nginx.conf` y podían impedir que se utilizara
+el proxy de Carlitos. El archivo principal recupera su contenido y hash
+anteriores. La configuración de Verano se carga con `CERMED_VERANO_ENABLED=true`;
+para desactivarla se debe recrear el contenedor según `docs/CERMED-VERANO.md`.
+
+Validación local: 19 pruebas del gate/build runner pasan, incluida una nueva
+regresión que modifica por separado los cuatro archivos vinculados y confirma
+el rechazo de cada cambio no revisado. No se ejecutaron build, smoke Docker ni
+escaneo completo de imágenes en esta corrección; corresponden al CI.
+
 # Perl Net::FTP y caché del CI — 2026-11-26
 
 El [tracker Debian de CVE-2026-40558](https://security-tracker.debian.org/tracker/CVE-2026-40558)
