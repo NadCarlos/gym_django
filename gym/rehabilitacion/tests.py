@@ -1226,10 +1226,11 @@ class ResumenAsistenciasTests(TestCase):
 
 class ResumenAsistenciasViewTests(SimpleTestCase):
     @patch("rehabilitacion.views.pacientes_rehab.resumen_asistencias_pacientes", return_value=[])
-    @patch("rehabilitacion.views.pacientes_rehab.timezone.localdate", return_value=date(2026, 11, 15))
+    @patch("rehabilitacion.views.pacientes_rehab.date", wraps=date)
     def test_default_month_and_invalid_range(self, today, summary):
         from rehabilitacion.views.pacientes_rehab import ResumenAsistenciasPacientesRehab
 
+        today.today.return_value = date(2026, 11, 15)
         request = RequestFactory().get("/")
         request.user = SimpleNamespace(is_authenticated=True, is_superuser=True)
         response = ResumenAsistenciasPacientesRehab.as_view()(request)
