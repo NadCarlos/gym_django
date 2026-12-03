@@ -8,7 +8,7 @@ for image in "$web" "$proxy"; do
     docker run --rm --read-only --network none --entrypoint sh "$image" -ec '
         test "$(dpkg-query -W -f='"'"'${Version}'"'"' libsqlite3-0)" = "3.54.1-2"
         for package in libssl3t64 openssl openssl-provider-legacy; do
-            test "$(dpkg-query -W -f='"'"'${Version}'"'"' "$package")" = "3.5.9-1~deb13u1+cermed20261125"
+            test "$(dpkg-query -W -f='"'"'${Version}'"'"' "$package")" = "3.5.10-0+cermed20261202"
         done
         for tool in getfacl setfacl chacl nsenter infocmp newgidmap newuidmap; do
             if command -v "$tool" >/dev/null 2>&1; then
@@ -26,7 +26,7 @@ for image in "$web" "$proxy"; do
     docker run --rm --read-only --network none --entrypoint python3 "$image" -c '
 import sqlite3
 import ssl
-assert ssl.OPENSSL_VERSION.startswith("OpenSSL 3.5.9 "), ssl.OPENSSL_VERSION
+assert ssl.OPENSSL_VERSION.startswith("OpenSSL 3.5.10 "), ssl.OPENSSL_VERSION
 ssl.create_default_context()
 assert sqlite3.sqlite_version_info == (3, 54, 1), sqlite3.sqlite_version
 with sqlite3.connect(":memory:") as connection:

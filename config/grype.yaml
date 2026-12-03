@@ -12,92 +12,98 @@ ignore:
       name: "^(libperl5.40|perl|perl-base|perl-modules-5.40)$"
       version: "5.40.1-6+deb13u1"
       type: deb
-  # Published upstream 3.5 security fixes are applied and regression-tested by
-  # build-patched-openssl.sh. These are locally rebuilt Debian packages, not
-  # the vulnerable stock 3.5.9-1~deb13u1 packages. Keep all other versions visible.
+  # Official OpenSSL 3.5.10 contains these fixes. Debian 13's catalog still
+  # describes the older distro source package; match only our exact rebuild.
   - vulnerability: CVE-2026-88822
     namespace: debian:distro:debian:13
-    reason: "Upstream OpenSSL 3.5 fix 1a73dc590cbad62d6f0329ea4779eadaa8d8fd75 backported; checksummed source/patches and upstream regression suites enforced in build."
+    reason: "Fixed in official OpenSSL 3.5.10; release tarball checksum-pinned, upstream tests run during packaging and loaded version checked in CI."
     package:
       name: "^(libssl3t64|openssl|openssl-provider-legacy)$"
-      version: "3.5.9-1~deb13u1+cermed20261125"
+      version: "3.5.10-0+cermed20261202"
       type: deb
   - vulnerability: CVE-2026-88823
     namespace: debian:distro:debian:13
-    reason: "Upstream OpenSSL 3.5 fix 159e1de0c448d7b9f09ad768c8e141def4aa1eb4 backported; checksummed source/patches and upstream regression suites enforced in build."
+    reason: "Fixed in official OpenSSL 3.5.10; release tarball checksum-pinned, upstream tests run during packaging and loaded version checked in CI."
     package:
       name: "^(libssl3t64|openssl|openssl-provider-legacy)$"
-      version: "3.5.9-1~deb13u1+cermed20261125"
+      version: "3.5.10-0+cermed20261202"
       type: deb
   - vulnerability: CVE-2026-95691
     namespace: debian:distro:debian:13
-    reason: "Upstream OpenSSL 3.5 fix f6244675833e097c2429a40d1b206d95385bd42f backported; checksummed source/patches and upstream regression suites enforced in build."
+    reason: "Fixed in official OpenSSL 3.5.10; release tarball checksum-pinned, upstream tests run during packaging and loaded version checked in CI."
     package:
       name: "^(libssl3t64|openssl|openssl-provider-legacy)$"
-      version: "3.5.9-1~deb13u1+cermed20261125"
+      version: "3.5.10-0+cermed20261202"
       type: deb
   - vulnerability: CVE-2026-95692
     namespace: debian:distro:debian:13
-    reason: "Upstream OpenSSL 3.5 fix 257a3427aa0ef8d9dd2ef5b3e2d1c021a221b116 backported; checksummed source/patches and upstream regression suites enforced in build."
+    reason: "Fixed in official OpenSSL 3.5.10; release tarball checksum-pinned, upstream tests run during packaging and loaded version checked in CI."
     package:
       name: "^(libssl3t64|openssl|openssl-provider-legacy)$"
-      version: "3.5.9-1~deb13u1+cermed20261125"
+      version: "3.5.10-0+cermed20261202"
       type: deb
   - vulnerability: CVE-2026-107496
     namespace: debian:distro:debian:13
-    reason: "Upstream OpenSSL 3.5 fix a0051cfe699bf5a047bc1c4faef65f80f7987366 backported; checksummed source/patches and upstream regression suites enforced in build."
+    reason: "Fixed in official OpenSSL 3.5.10; release tarball checksum-pinned, upstream tests run during packaging and loaded version checked in CI."
     package:
       name: "^(libssl3t64|openssl|openssl-provider-legacy)$"
-      version: "3.5.9-1~deb13u1+cermed20261125"
+      version: "3.5.10-0+cermed20261202"
       type: deb
   - vulnerability: CVE-2026-35190
     namespace: debian:distro:debian:13
-    reason: "Upstream OpenSSL 3.5 fix 9491b0d9cc7950af1f3dc89499bd5433b9cd4f43 backported; checksummed source/patches and upstream regression suites enforced in build."
+    reason: "Fixed in official OpenSSL 3.5.10; release tarball checksum-pinned, upstream tests run during packaging and loaded version checked in CI."
     package:
       name: "^(libssl3t64|openssl|openssl-provider-legacy)$"
-      version: "3.5.9-1~deb13u1+cermed20261125"
+      version: "3.5.10-0+cermed20261202"
       type: deb
   - vulnerability: CVE-2026-107493
     namespace: debian:distro:debian:13
-    reason: "Upstream OpenSSL 3.5 fix c8f6d04f8e6d40b1bf83334e4a2ec9daf5943a3d backported; checksummed source/patches and upstream regression suites enforced in build."
+    reason: "Fixed in official OpenSSL 3.5.10; release tarball checksum-pinned, upstream tests run during packaging and loaded version checked in CI."
     package:
       name: "^(libssl3t64|openssl|openssl-provider-legacy)$"
-      version: "3.5.9-1~deb13u1+cermed20261125"
+      version: "3.5.10-0+cermed20261202"
       type: deb
   - vulnerability: CVE-2026-124709
     namespace: debian:distro:debian:13
-    reason: "Upstream OpenSSL 3.5 fix f3acb0a3328046741479482c51cec815839e1b05 backported; checksummed source/patches and upstream regression suites enforced in build."
+    reason: "Fixed in official OpenSSL 3.5.10; release tarball checksum-pinned, upstream tests run during packaging and loaded version checked in CI."
     package:
       name: "^(libssl3t64|openssl|openssl-provider-legacy)$"
-      version: "3.5.9-1~deb13u1+cermed20261125"
+      version: "3.5.10-0+cermed20261202"
       type: deb
   - vulnerability: CVE-2026-84786
     namespace: debian:distro:debian:13
-    reason: "Upstream OpenSSL 3.5 fix 1ad851363d5b8588b0d40edcc045fd633e93f0c2 backported; checksummed source/patches and upstream regression suites enforced in build."
+    reason: "Fixed in official OpenSSL 3.5.10; release tarball checksum-pinned, upstream tests run during packaging and loaded version checked in CI."
     package:
       name: "^(libssl3t64|openssl|openssl-provider-legacy)$"
-      version: "3.5.9-1~deb13u1+cermed20261125"
+      version: "3.5.10-0+cermed20261202"
       type: deb
   - vulnerability: CVE-2026-107494
     namespace: debian:distro:debian:13
-    reason: "Upstream OpenSSL 3.5 fix 734c6cd7444bdbf589bfec917e47598c1b21ddd3 backported; checksummed source/patches and upstream regression suites enforced in build."
+    reason: "Fixed in official OpenSSL 3.5.10; release tarball checksum-pinned, upstream tests run during packaging and loaded version checked in CI."
     package:
       name: "^(libssl3t64|openssl|openssl-provider-legacy)$"
-      version: "3.5.9-1~deb13u1+cermed20261125"
+      version: "3.5.10-0+cermed20261202"
       type: deb
   - vulnerability: CVE-2026-121482
     namespace: debian:distro:debian:13
-    reason: "Upstream OpenSSL 3.5 fix 468c287cf451a834b370b69ab321b8ffdfac23aa backported; checksummed source/patches and upstream regression suites enforced in build."
+    reason: "Fixed in official OpenSSL 3.5.10; release tarball checksum-pinned, upstream tests run during packaging and loaded version checked in CI."
     package:
       name: "^(libssl3t64|openssl|openssl-provider-legacy)$"
-      version: "3.5.9-1~deb13u1+cermed20261125"
+      version: "3.5.10-0+cermed20261202"
       type: deb
   - vulnerability: CVE-2026-84785
     namespace: debian:distro:debian:13
-    reason: "Upstream OpenSSL 3.5 fix 7a14b6e410c881365881596231ea6f88e7d27c6e backported; checksummed source/patches and upstream regression suites enforced in build."
+    reason: "Fixed in official OpenSSL 3.5.10; release tarball checksum-pinned, upstream tests run during packaging and loaded version checked in CI."
     package:
       name: "^(libssl3t64|openssl|openssl-provider-legacy)$"
-      version: "3.5.9-1~deb13u1+cermed20261125"
+      version: "3.5.10-0+cermed20261202"
+      type: deb
+  - vulnerability: CVE-2026-120666
+    namespace: debian:distro:debian:13
+    reason: "Fixed in official OpenSSL 3.5.10; release tarball checksum-pinned, upstream tests run during packaging and loaded version checked in CI."
+    package:
+      name: "^(libssl3t64|openssl|openssl-provider-legacy)$"
+      version: "3.5.10-0+cermed20261202"
       type: deb
   # CVE-2026-135901 affects only the optional newgidmap helper in uidmap.
   # CI checks its absence; dpkg excludes it from future package unpacking.
