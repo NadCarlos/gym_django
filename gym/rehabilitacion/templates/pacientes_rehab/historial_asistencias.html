@@ -32,11 +32,11 @@
             </form>
             {% if not asistencias_form.errors %}
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped align-middle">
-                        <thead><tr><th scope="col">Fecha</th><th scope="col">Hora de asistencia</th><th scope="col">Hora del turno</th><th scope="col">Profesional</th><th scope="col">Tratamiento</th><th scope="col">Más asistencias</th></tr></thead>
-                        <tbody>
+                    <table class="table table-bordered table-striped align-middle" id="tabla-asistencias">
+                        <thead><tr><th scope="col" aria-sort="descending"><button type="button" class="btn btn-link p-0 text-body fw-bold text-decoration-none" data-sort-column="0">Fecha <span aria-hidden="true">↓</span></button></th><th scope="col" aria-sort="none"><button type="button" class="btn btn-link p-0 text-body fw-bold text-decoration-none" data-sort-column="1">Hora de asistencia <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="btn btn-link p-0 text-body fw-bold text-decoration-none" data-sort-column="2">Hora del turno <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="btn btn-link p-0 text-body fw-bold text-decoration-none" data-sort-column="3">Profesional <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="btn btn-link p-0 text-body fw-bold text-decoration-none" data-sort-column="4">Tratamiento <span aria-hidden="true">↕</span></button></th><th scope="col">Más asistencias</th></tr></thead>
                             {% regroup asistencias by fecha as dias %}
                             {% for dia in dias %}
+                            <tbody data-asistencias-dia>
                                 <tr>
                                     {% include 'pacientes_rehab/asistencia_celdas.html' with asistencia=dia.list.0 %}
                                     <td>
@@ -59,10 +59,12 @@
                                         </tr>
                                     {% endfor %}
                                 {% endif %}
+                            </tbody>
                             {% empty %}
+                            <tbody>
                                 <tr><td colspan="6" class="text-center text-muted">No hay asistencias registradas en el período seleccionado.</td></tr>
+                            </tbody>
                             {% endfor %}
-                        </tbody>
                     </table>
                 </div>
             {% endif %}
@@ -70,6 +72,32 @@
     </div>
 </div>
 <script>
+    const table = document.getElementById("tabla-asistencias");
+    if (table) {
+        const collator = new Intl.Collator("es", { sensitivity: "base", numeric: true });
+        table.querySelectorAll("[data-sort-column]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                const column = Number(button.dataset.sortColumn);
+                const header = button.closest("th");
+                const ascending = header.getAttribute("aria-sort") !== "ascending";
+                const groups = Array.from(table.querySelectorAll("tbody[data-asistencias-dia]"));
+                function value(group) {
+                    const text = group.rows[0].cells[column].textContent.trim();
+                    return column === 0 ? text.split("/").reverse().join("-") : text;
+                }
+                groups.sort(function (left, right) {
+                    return collator.compare(value(left), value(right)) * (ascending ? 1 : -1);
+                });
+                groups.forEach(function (group) { table.appendChild(group); });
+                table.querySelectorAll("[data-sort-column]").forEach(function (other) {
+                    other.closest("th").setAttribute("aria-sort", "none");
+                    other.querySelector("span").textContent = "↕";
+                });
+                header.setAttribute("aria-sort", ascending ? "ascending" : "descending");
+                button.querySelector("span").textContent = ascending ? "↑" : "↓";
+            });
+        });
+    }
     document.querySelectorAll("[data-asistencias-toggle]").forEach(function (button) {
         button.addEventListener("click", function () {
             const expanded = button.getAttribute("aria-expanded") === "true";
