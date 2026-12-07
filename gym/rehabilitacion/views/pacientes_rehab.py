@@ -236,10 +236,86 @@ class ResumenAsistenciasPacientesRehab(View):
                 "fecha_hasta", hoy.replace(day=monthrange(hoy.year, hoy.month)[1]).isoformat(),
             ),
         })
+        columnas = (
+            ("paciente", "Paciente"),
+            ("horas_teoricas", "Horas teóricas"),
+            ("horas_reales", "Horas reales"),
+            ("porcentaje", "Asistencia"),
+        )
+        ordering = request.GET.get("ordering", "paciente")
+        campo = ordering.removeprefix("-")
+        if campo not in {clave for clave, _ in columnas}:
+            ordering, campo = "paciente", "paciente"
+        descendente = ordering.startswith("-")
         pacientes = resumen_asistencias_pacientes(**form.cleaned_data) if form.is_valid() else []
+        if campo == "paciente":
+            pacientes.sort(
+                key=lambda paciente: (paciente["apellido"].casefold(), paciente["nombre"].casefold(), paciente["id"]),
+                reverse=descendente,
+            )
+        else:
+            # Los porcentajes sin base teórica siempre quedan al final.
+            con_valor = [paciente for paciente in pacientes if paciente[campo] is not None]
+            sin_valor = [paciente for paciente in pacientes if paciente[campo] is None]
+            pacientes = sorted(con_valor, key=lambda paciente: paciente[campo], reverse=descendente) + sin_valor
+        if request.GET.get("export") == "xlsx" and form.is_valid():
+            return self.exportar_excel(pacientes, **form.cleaned_data)
+        parametros_exportacion = request.GET.copy()
+        for clave, valor in form.data.items():
+            parametros_exportacion[clave] = valor
+        parametros_exportacion["ordering"] = ordering
+        parametros_exportacion["export"] = "xlsx"
+        encabezados = []
+        for clave, etiqueta in columnas:
+            parametros = request.GET.copy()
+            for nombre, valor in form.data.items():
+                parametros[nombre] = valor
+            parametros.pop("export", None)
+            parametros["ordering"] = f"-{clave}" if ordering == clave else clave
+            encabezados.append({
+                "etiqueta": etiqueta,
+                "url": "?" + parametros.urlencode(),
+                "numerico": clave != "paciente",
+                "direccion": ("descending" if descendente else "ascending") if campo == clave else "none",
+            })
         return render(request, "pacientes_rehab/resumen_asistencias.html", {
-            "form": form, "pacientes": pacientes,
+            "form": form, "pacientes": pacientes, "ordering": ordering, "encabezados": encabezados,
+            "export_url": "?" + parametros_exportacion.urlencode(),
         })
+
+    def exportar_excel(self, pacientes, fecha_desde, fecha_hasta):
+        output = io.BytesIO()
+        with pd.ExcelWriter(
+            output, engine="xlsxwriter",
+            engine_kwargs={"options": {"strings_to_formulas": False, "strings_to_urls": False}},
+        ) as writer:
+            workbook = writer.book
+            sheet = workbook.add_worksheet("Asistencias")
+            encabezado = workbook.add_format({"bold": True, "bg_color": "#009F95", "font_color": "white"})
+            horas = workbook.add_format({"num_format": "0.00"})
+            porcentaje = workbook.add_format({"num_format": "0.0%"})
+            sheet.write(0, 0, f"Período: {fecha_desde:%d/%m/%Y} al {fecha_hasta:%d/%m/%Y}")
+            sheet.write_row(2, 0, ["Paciente", "Horas teóricas", "Horas reales", "Asistencia"], encabezado)
+            for fila, paciente in enumerate(pacientes, start=3):
+                sheet.write_string(fila, 0, f"{paciente['apellido']}, {paciente['nombre']}")
+                sheet.write_number(fila, 1, float(paciente["horas_teoricas"]), horas)
+                sheet.write_number(fila, 2, float(paciente["horas_reales"]), horas)
+                if paciente["porcentaje"] is None:
+                    sheet.write_string(fila, 3, "Sin horas teóricas")
+                else:
+                    sheet.write_number(fila, 3, float(paciente["porcentaje"] / 100), porcentaje)
+            sheet.set_column(0, 0, 38)
+            sheet.set_column(1, 3, 22)
+            sheet.freeze_panes(3, 1)
+            sheet.autofilter(2, 0, len(pacientes) + 2, 3)
+        response = HttpResponse(
+            output.getvalue(),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        response["Content-Disposition"] = (
+            f'attachment; filename="resumen_asistencias_{fecha_desde}_{fecha_hasta}.xlsx"'
+        )
+        return response
 
 
 @method_decorator(login_required(login_url='login'), name='dispatch')

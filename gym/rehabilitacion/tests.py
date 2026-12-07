@@ -1242,3 +1242,72 @@ class ResumenAsistenciasViewTests(SimpleTestCase):
         response = ResumenAsistenciasPacientesRehab.as_view()(request)
         summary.assert_not_called()
         self.assertContains(response, "La fecha desde debe ser anterior")
+
+    @patch("rehabilitacion.views.pacientes_rehab.resumen_asistencias_pacientes")
+    def test_sorting_headers_preserve_dates_and_toggle_direction(self, summary):
+        from rehabilitacion.views.pacientes_rehab import ResumenAsistenciasPacientesRehab
+
+        rows = [
+            dict(id=1, apellido="Zeta", nombre="Ana", horas_teoricas=10, horas_reales=2, porcentaje=20),
+            dict(id=2, apellido="Alfa", nombre="Eva", horas_teoricas=5, horas_reales=4, porcentaje=80),
+            dict(id=3, apellido="Beta", nombre="Luis", horas_teoricas=0, horas_reales=0, porcentaje=None),
+        ]
+        for ordering, expected in (
+            ("paciente", [2, 3, 1]), ("-paciente", [1, 3, 2]),
+            ("horas_teoricas", [3, 2, 1]), ("-horas_teoricas", [1, 2, 3]),
+            ("horas_reales", [3, 1, 2]), ("-horas_reales", [2, 1, 3]),
+            ("porcentaje", [1, 2, 3]), ("-porcentaje", [2, 1, 3]),
+            ("invalido", [2, 3, 1]),
+        ):
+            with self.subTest(ordering=ordering):
+                summary.return_value = rows.copy()
+                request = RequestFactory().get("/", {
+                    "ordering": ordering, "fecha_desde": "2026-11-01", "fecha_hasta": "2026-11-30",
+                })
+                with patch("rehabilitacion.views.pacientes_rehab.render") as render:
+                    ResumenAsistenciasPacientesRehab().get(request)
+                context = render.call_args.args[2]
+                self.assertEqual([row["id"] for row in context["pacientes"]], expected)
+                html = render_to_string("pacientes_rehab/resumen_asistencias.html", context)
+                self.assertIn("fecha_desde=2026-11-01&amp;fecha_hasta=2026-11-30", html)
+                current = context["ordering"]
+                header = next(item for item in context["encabezados"] if item["direccion"] != "none")
+                self.assertIn("ordering=" + (current[1:] if current.startswith("-") else "-" + current), header["url"])
+
+    @patch("rehabilitacion.views.pacientes_rehab.resumen_asistencias_pacientes")
+    def test_excel_preserves_range_order_and_numeric_values(self, summary):
+        from io import BytesIO
+        from zipfile import ZipFile
+        from xml.etree import ElementTree as ET
+        from rehabilitacion.views.pacientes_rehab import ResumenAsistenciasPacientesRehab
+
+        summary.return_value = [
+            dict(id=1, apellido="Perez", nombre="Ana", horas_teoricas=10, horas_reales=2, porcentaje=20),
+            dict(id=2, apellido="Lopez", nombre="Eva", horas_teoricas=5, horas_reales=4, porcentaje=80),
+            dict(id=3, apellido="Diaz", nombre="Luis", horas_teoricas=0, horas_reales=0, porcentaje=None),
+        ]
+        params = dict(fecha_desde="2026-11-05", fecha_hasta="2026-11-20", ordering="-porcentaje")
+        request = RequestFactory().get("/", params)
+        with patch("rehabilitacion.views.pacientes_rehab.render") as render:
+            ResumenAsistenciasPacientesRehab().get(request)
+        context = render.call_args.args[2]
+        self.assertIn("fecha_desde=2026-11-05&fecha_hasta=2026-11-20&ordering=-porcentaje&export=xlsx", context["export_url"])
+        request = RequestFactory().get("/", dict(params, export="xlsx"))
+        request.user = SimpleNamespace(is_authenticated=True, is_superuser=True)
+        response = ResumenAsistenciasPacientesRehab.as_view()(request)
+        summary.assert_called_with(fecha_desde=date(2026, 11, 5), fecha_hasta=date(2026, 11, 20))
+        self.assertIn("resumen_asistencias_2026-11-05_2026-11-20.xlsx", response["Content-Disposition"])
+        ns = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+        with ZipFile(BytesIO(response.content)) as archive:
+            strings = ET.fromstring(archive.read("xl/sharedStrings.xml"))
+            texts = ["".join(node.itertext()) for node in strings]
+            sheet = ET.fromstring(archive.read("xl/worksheets/sheet1.xml"))
+        cells = {cell.attrib["r"]: cell for cell in sheet.findall(".//s:c", ns)}
+        self.assertEqual(texts[int(cells["A4"].find("s:v", ns).text)], "Lopez, Eva")
+        self.assertEqual(float(cells["B4"].find("s:v", ns).text), 5)
+        self.assertEqual(float(cells["D4"].find("s:v", ns).text), 0.8)
+        self.assertEqual(texts[int(cells["D6"].find("s:v", ns).text)], "Sin horas teóricas")
+        request = RequestFactory().get("/", dict(params, export="xlsx", fecha_hasta="invalid"))
+        request.user = SimpleNamespace(is_authenticated=True, is_superuser=True)
+        response = ResumenAsistenciasPacientesRehab.as_view()(request)
+        self.assertNotIn("Content-Disposition", response)

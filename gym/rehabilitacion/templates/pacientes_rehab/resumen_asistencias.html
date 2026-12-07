@@ -8,6 +8,7 @@
     <div class="card shadow-sm mb-4">
         <div class="card-body">
             <form method="get">
+                <input type="hidden" name="ordering" value="{{ ordering }}">
                 {{ form.non_field_errors }}
                 <div class="row g-3 align-items-end">
                     {% for field in form %}
@@ -19,6 +20,9 @@
                     <div class="col-lg-4 d-flex gap-2">
                         <button class="btn btn-primary" type="submit">Filtrar</button>
                         <a href="{% url 'resumen_asistencias_rehab' %}" class="btn btn-outline-secondary">Mes actual</a>
+                        <a href="{{ export_url }}" class="btn btn-outline-success">
+                            <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Descargar Excel
+                        </a>
                     </div>
                 </div>
             </form>
@@ -30,8 +34,16 @@
         <table class="table table-hover table-bordered align-middle">
             <caption>Horas y porcentaje de asistencia por paciente en el período seleccionado.</caption>
             <thead class="table-light"><tr>
-                <th scope="col">Paciente</th><th scope="col" class="text-end">Horas teóricas</th>
-                <th scope="col" class="text-end">Horas reales</th><th scope="col" class="text-end">Asistencia</th>
+                {% for encabezado in encabezados %}
+                <th scope="col" aria-sort="{{ encabezado.direccion }}"{% if encabezado.numerico %} class="text-end"{% endif %}>
+                    <a href="{{ encabezado.url }}" class="text-decoration-none">
+                        {{ encabezado.etiqueta }}
+                        {% if encabezado.direccion == 'ascending' %}<span aria-hidden="true">↑</span>
+                        {% elif encabezado.direccion == 'descending' %}<span aria-hidden="true">↓</span>
+                        {% else %}<span aria-hidden="true">↕</span>{% endif %}
+                    </a>
+                </th>
+                {% endfor %}
             </tr></thead>
             <tbody>
                 {% for paciente in pacientes %}
