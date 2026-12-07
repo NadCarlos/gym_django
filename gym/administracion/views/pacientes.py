@@ -31,6 +31,7 @@ from administracion.repositories.paciente_plan import PacientePlanRepository
 from administracion.repositories.cuota import CuotaRepository
 from administracion.repositories.paciente_area import PacienteAreaRepository
 from administracion.repositories.area import AreaRepository
+from rehabilitacion.repositories.rehabilitacion import PacienteRehabilitacionRepository
 
 
 pacienteRepo = PacienteRepository()
@@ -45,6 +46,7 @@ pacientePlanRepo = PacientePlanRepository()
 cuotaRepo = CuotaRepository()
 pacienteAreaRepo = PacienteAreaRepository()
 areaRepo = AreaRepository()
+pacienteRehabRepo = PacienteRehabilitacionRepository()
 
 
 @method_decorator(login_required(login_url='login'), name='dispatch')
@@ -106,6 +108,7 @@ class PacientesToCsv(View):
         id_obra_social = request.GET.get('id_obra_social')
         id_estado_civil = request.GET.get('id_estado_civil')
         id_sexo = request.GET.get('id_sexo')
+        
 
         pacientes = pacienteRepo.filter_pacientes_area_for_export(state, id_area=area)
 
@@ -123,6 +126,7 @@ class PacientesToCsv(View):
 
         data = []
         for paciente in pacientes:
+            rehabilitacion_paciente = pacienteRehabRepo.get_by_paciente_id_item(id_paciente=paciente.id)
             tiene_prestacion_activa = (
                 'Prestacion Activa'
                 if paciente.tiene_prestacion_activa
@@ -144,6 +148,7 @@ class PacientesToCsv(View):
                 paciente.id_localidad.nombre if paciente.id_localidad else '',
                 paciente.id_sexo.nombre if paciente.id_sexo else '',
                 tiene_prestacion_activa,
+                rehabilitacion_paciente.vencimiento_certificado,
             ]
             if area == 2:
                 row.append(paciente.ultima_situacion or "")
@@ -164,6 +169,7 @@ class PacientesToCsv(View):
             'localidad',
             'sexo',
             'Prestacion Activa',
+            'Vencimiento CUD',
         ]
         if area == 2:
             columns.append('Ultima Situacion')
