@@ -3,6 +3,37 @@
 # cross-channel matches. Retain ignoredMatches in JSON; never suppress aliases,
 # other versions, packages, distributions, or unrelated advisories.
 ignore:
+  # The native inventory verifies a sidecar SHA-256 binding this upstream fix
+  # to the loaded extension. Stock or tampered Expat 2.11.0 fails inventory.
+  - vulnerability: CVE-2026-137992
+    namespace: nvd:cpe
+    reason: "Expat 2.11.0 rebuilt with upstream fix accaab524822d6191bc2ddbeeb7f01e0a56c37fc; allocator regression and extension hash evidence enforced before native scanning."
+    package:
+      name: "^expat$"
+      version: "2.11.0"
+      type: UnknownPackage
+  # Official MariaDB 11.8.10 release notes list these three security fixes.
+  - vulnerability: CVE-2026-101679
+    namespace: debian:distro:debian:13
+    reason: "Fixed in official MariaDB 11.8.10; exact upstream-signed client packages, version and Connector/C verified in CI."
+    package:
+      name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
+      version: "1:11.8.10+maria~deb13"
+      type: deb
+  - vulnerability: CVE-2026-101775
+    namespace: debian:distro:debian:13
+    reason: "Fixed in official MariaDB 11.8.10; exact upstream-signed client packages, version and Connector/C verified in CI."
+    package:
+      name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
+      version: "1:11.8.10+maria~deb13"
+      type: deb
+  - vulnerability: CVE-2026-101796
+    namespace: debian:distro:debian:13
+    reason: "Fixed in official MariaDB 11.8.10; exact upstream-signed client packages, version and Connector/C verified in CI."
+    package:
+      name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
+      version: "1:11.8.10+maria~deb13"
+      type: deb
   # The vulnerable Net::FTP entrypoint is removed and dpkg-excluded; CI checks
   # every Perl module search directory in both runtimes before the scan.
   - vulnerability: CVE-2026-40558
@@ -68,14 +99,14 @@ ignore:
       name: "^libsqlite3-0$"
       version: "3.54.1-2"
       type: deb
-  # Vendor GHSA-h4vr-wpff-jfx4 fixes CVE-2026-102523 in 11.8.9.
+  # GHSA-h4vr-wpff-jfx4 fixes CVE-2026-102523 in 11.8.9; 11.8.10 retains it.
   # Debian's source-package range incorrectly matches these upstream packages.
   - vulnerability: CVE-2026-102523
     namespace: debian:distro:debian:13
-    reason: "MariaDB GHSA-h4vr-wpff-jfx4 lists 11.8.9 as fixed; exact upstream packages, with server absence checked in CI."
+    reason: "MariaDB 11.8.10 retains the GHSA-h4vr-wpff-jfx4 fix from 11.8.9; exact upstream packages, with server absence checked in CI."
     package:
       name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
-      version: "1:11.8.9+maria~deb13"
+      version: "1:11.8.10+maria~deb13"
       type: deb
   # These two affected executables are removed and excluded from dpkg unpack.
   # Libraries remain installed. Other util-linux/ncurses CVEs are not covered.
@@ -143,107 +174,107 @@ ignore:
       version: "3.8.10-9.el9_8"
       type: rpm
 
-# Official MariaDB 11.8 release table confirms these fixes in 11.8.7/8/9.
-# Debian's tracker still matches the source package to its older 11.8.6 build.
+# Official MariaDB 11.8 release table confirms these fixes in 11.8.7/8/9/10.
+# Debian's tracker still matches the source package to its older 11.8.9 build.
 # Only the exact upstream-signed client packages are covered, never a server.
 # See UPGRADE-IMAGE-TRIAGE.md; all matches remain in ignoredMatches.
   - vulnerability: CVE-2026-107815
     namespace: debian:distro:debian:13
-    reason: "Official MariaDB 11.8.9 includes this fix; exact upstream client package, not Debian 11.8.6."
+    reason: "Official MariaDB 11.8.10 includes this fix; exact upstream client package, not the older Debian source build."
     package:
       name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
-      version: "1:11.8.9+maria~deb13"
+      version: "1:11.8.10+maria~deb13"
       type: deb
   - vulnerability: CVE-2026-107818
     namespace: debian:distro:debian:13
-    reason: "Official MariaDB 11.8.9 includes this fix; exact upstream client package, not Debian 11.8.6."
+    reason: "Official MariaDB 11.8.10 includes this fix; exact upstream client package, not the older Debian source build."
     package:
       name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
-      version: "1:11.8.9+maria~deb13"
+      version: "1:11.8.10+maria~deb13"
       type: deb
   - vulnerability: CVE-2026-107821
     namespace: debian:distro:debian:13
-    reason: "Official MariaDB 11.8.9 includes this fix; exact upstream client package, not Debian 11.8.6."
+    reason: "Official MariaDB 11.8.10 includes this fix; exact upstream client package, not the older Debian source build."
     package:
       name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
-      version: "1:11.8.9+maria~deb13"
+      version: "1:11.8.10+maria~deb13"
       type: deb
   - vulnerability: CVE-2026-107823
     namespace: debian:distro:debian:13
-    reason: "Official MariaDB 11.8.9 includes this fix; exact upstream client package, not Debian 11.8.6."
+    reason: "Official MariaDB 11.8.10 includes this fix; exact upstream client package, not the older Debian source build."
     package:
       name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
-      version: "1:11.8.9+maria~deb13"
+      version: "1:11.8.10+maria~deb13"
       type: deb
   - vulnerability: CVE-2026-85746
     namespace: debian:distro:debian:13
-    reason: "Official MariaDB 11.8.9 includes this fix; exact upstream client package, not Debian 11.8.6."
+    reason: "Official MariaDB 11.8.10 includes this fix; exact upstream client package, not the older Debian source build."
     package:
       name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
-      version: "1:11.8.9+maria~deb13"
+      version: "1:11.8.10+maria~deb13"
       type: deb
   - vulnerability: CVE-2026-86047
     namespace: debian:distro:debian:13
-    reason: "Official MariaDB 11.8.9 includes this fix; exact upstream client package, not Debian 11.8.6."
+    reason: "Official MariaDB 11.8.10 includes this fix; exact upstream client package, not the older Debian source build."
     package:
       name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
-      version: "1:11.8.9+maria~deb13"
+      version: "1:11.8.10+maria~deb13"
       type: deb
   - vulnerability: CVE-2026-92262
     namespace: debian:distro:debian:13
-    reason: "Official MariaDB 11.8.9 includes this fix; exact upstream client package, not Debian 11.8.6."
+    reason: "Official MariaDB 11.8.10 includes this fix; exact upstream client package, not the older Debian source build."
     package:
       name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
-      version: "1:11.8.9+maria~deb13"
+      version: "1:11.8.10+maria~deb13"
       type: deb
   - vulnerability: CVE-2026-97380
     namespace: debian:distro:debian:13
-    reason: "Official MariaDB 11.8.9 includes this fix; exact upstream client package, not Debian 11.8.6."
+    reason: "Official MariaDB 11.8.10 includes this fix; exact upstream client package, not the older Debian source build."
     package:
       name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
-      version: "1:11.8.9+maria~deb13"
+      version: "1:11.8.10+maria~deb13"
       type: deb
   - vulnerability: CVE-2026-44168
     namespace: debian:distro:debian:13
-    reason: "Official MariaDB 11.8.9 includes this fix; exact upstream client package, not Debian 11.8.6."
+    reason: "Official MariaDB 11.8.10 includes this fix; exact upstream client package, not the older Debian source build."
     package:
       name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
-      version: "1:11.8.9+maria~deb13"
+      version: "1:11.8.10+maria~deb13"
       type: deb
   - vulnerability: CVE-2026-44171
     namespace: debian:distro:debian:13
-    reason: "Official MariaDB 11.8.9 includes this fix; exact upstream client package, not Debian 11.8.6."
+    reason: "Official MariaDB 11.8.10 includes this fix; exact upstream client package, not the older Debian source build."
     package:
       name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
-      version: "1:11.8.9+maria~deb13"
+      version: "1:11.8.10+maria~deb13"
       type: deb
   - vulnerability: CVE-2026-44172
     namespace: debian:distro:debian:13
-    reason: "Official MariaDB 11.8.9 includes this fix; exact upstream client package, not Debian 11.8.6."
+    reason: "Official MariaDB 11.8.10 includes this fix; exact upstream client package, not the older Debian source build."
     package:
       name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
-      version: "1:11.8.9+maria~deb13"
+      version: "1:11.8.10+maria~deb13"
       type: deb
   - vulnerability: CVE-2026-48163
     namespace: debian:distro:debian:13
-    reason: "Official MariaDB 11.8.9 includes this fix; exact upstream client package, not Debian 11.8.6."
+    reason: "Official MariaDB 11.8.10 includes this fix; exact upstream client package, not the older Debian source build."
     package:
       name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
-      version: "1:11.8.9+maria~deb13"
+      version: "1:11.8.10+maria~deb13"
       type: deb
   - vulnerability: CVE-2026-48165
     namespace: debian:distro:debian:13
-    reason: "Official MariaDB 11.8.9 includes this fix; exact upstream client package, not Debian 11.8.6."
+    reason: "Official MariaDB 11.8.10 includes this fix; exact upstream client package, not the older Debian source build."
     package:
       name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
-      version: "1:11.8.9+maria~deb13"
+      version: "1:11.8.10+maria~deb13"
       type: deb
   - vulnerability: CVE-2026-49261
     namespace: debian:distro:debian:13
-    reason: "Official MariaDB 11.8.9 includes this fix; exact upstream client package, not Debian 11.8.6."
+    reason: "Official MariaDB 11.8.10 includes this fix; exact upstream client package, not the older Debian source build."
     package:
       name: "^(libmariadb3|mariadb-client|mariadb-client-compat|mariadb-client-core|mariadb-common|mysql-common)$"
-      version: "1:11.8.9+maria~deb13"
+      version: "1:11.8.10+maria~deb13"
       type: deb
 
 # Reviewed 2026-10-27; evidence and limitations in UPGRADE-IMAGE-TRIAGE.md.

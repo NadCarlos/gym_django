@@ -7,13 +7,15 @@ FROM scratch AS sqlite-arm64
 ADD --checksum=sha256:27416ae5fd9a8a491cacc2316cb08ebf31ac0d3d628da5576e04eeba365605a4 https://deb.debian.org/debian/pool/main/s/sqlite3/libsqlite3-0_3.54.1-2_arm64.deb /libsqlite3-0.deb
 FROM sqlite-${TARGETARCH} AS patched-sqlite
 
-# Official CPython currently bundles Expat 2.9.0; replace its extension with 2.10.0.
+# Official CPython currently bundles Expat 2.9.0; use 2.11.0 with the upstream CVE-2026-137992 fix.
 FROM python:3.13.18-slim-trixie@sha256:76baad6037690d6e8c4397fbcaef17bca6f19eecef822b708fe8fa3417d30bb5 AS patched-expat
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends build-essential pkg-config xz-utils \
+    && apt-get install -y --no-install-recommends build-essential pkg-config xz-utils patch \
     && rm -rf /var/lib/apt/lists/*
-ADD --checksum=sha256:c624ba2998fc65df1163a49641ff3f9ab73138b11641d92c86bee0fb01b1bc7f https://github.com/libexpat/libexpat/releases/download/R_2_10_0/expat-2.10.0.tar.xz /tmp/expat.tar.xz
+ADD --checksum=sha256:61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz /tmp/expat.tar.xz
 ADD --checksum=sha256:abb0102e6d4ae027509bcb82327d9dd85515b44a3ba8ad538cfc5e9847029f68 https://www.python.org/ftp/python/3.13.18/Python-3.13.18.tar.xz /tmp/python.tar.xz
+ADD --checksum=sha256:55350bc82eeb09b0626bda68f590ebdeafc271b064b947e7cbd40e4924df2351 https://github.com/libexpat/libexpat/commit/accaab524822d6191bc2ddbeeb7f01e0a56c37fc.patch /tmp/expat-fix.patch
+COPY scripts/tests/expat-duplicate-attributes.c /tmp/expat-duplicate-attributes.c
 COPY scripts/build-patched-pyexpat.sh /tmp/build-patched-pyexpat.sh
 RUN sh /tmp/build-patched-pyexpat.sh
 
@@ -24,7 +26,7 @@ FROM nginx:1.31.8@sha256:6e67f8eaac94fc456588d4ff6c470d984841f5b5dc4279863d5cbe6
 ENV PATH="/usr/local/bin:$PATH" LANG=C.UTF-8
 COPY --from=certbot-python /usr/local /usr/local
 COPY --from=patched-expat /out/ /usr/local/lib/python3.13/lib-dynload/
-RUN python3 -c 'import pyexpat; assert pyexpat.version_info == (2, 10, 0), pyexpat.EXPAT_VERSION'
+RUN python3 -c 'import pyexpat; assert pyexpat.version_info == (2, 11, 0), pyexpat.EXPAT_VERSION'
 COPY config/dpkg-runtime-excludes /etc/dpkg/dpkg.cfg.d/cermed-runtime-excludes
 RUN --mount=type=bind,from=patched-sqlite,source=/libsqlite3-0.deb,target=/tmp/libsqlite3-0.deb \
     set -eux; \

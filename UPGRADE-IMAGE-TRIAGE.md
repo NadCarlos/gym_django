@@ -1,3 +1,78 @@
+# MariaDB 11.8.10 y corrección Expat — 2026-12-08
+
+Los nuevos bloqueos representan cuatro CVE distintos. Los 18 matches MariaDB
+son tres CVE repetidos en seis paquetes derivados del mismo source package;
+Expat añade un match en cada intérprete web/proxy.
+
+## MariaDB
+
+Las [notas oficiales de MariaDB 11.8.10](https://mariadb.com/docs/release-notes/community-server/11.8/11.8.10)
+listan CVE-2026-101679, CVE-2026-101775 y CVE-2026-101796 como corregidos. Se
+actualiza el repositorio firmado a la instantánea 11.8.10 y los seis clientes
+se fijan/verifican como `1:11.8.10+maria~deb13`. Se comprobó el Packages del
+repositorio y la biblioteca real: Connector/C ahora informa **3.4.12**. El
+servidor MySQL no cambia y sigue comprobándose su ausencia en la imagen web.
+
+El catálogo Debian 13 aún describe su paquete 11.8.9 y no distingue bien el
+paquete upstream. Se trasladan los filtros anteriores a la versión exacta
+11.8.10, que conserva esos arreglos, y se agregan solo los tres CVE corregidos
+por la nueva publicación. No se aceptan como riesgo residual ni se filtran
+otras versiones.
+
+## Expat
+
+[Debian](https://security-tracker.debian.org/tracker/CVE-2026-137992) y la
+[PR upstream 1537](https://github.com/libexpat/libexpat/pull/1537) identifican
+la detección incompleta de atributos duplicados no-ID IMPLIED/REQUIRED.
+La última publicación 2.11.0 todavía está afectada; no basta con actualizarla.
+
+Se usa Expat **2.11.0 más el commit upstream
+accaab524822d6191bc2ddbeeb7f01e0a56c37fc**, ya fusionado. Tarball y parche se
+fijan por SHA-256 en los tres Dockerfile. La extensión pyexpat se reconstruye
+con la misma versión CPython de cada imagen y enlaza Expat estáticamente.
+
+`scripts/tests/expat-duplicate-attributes.c` prueba el comportamiento real con
+el allocator público de Expat, sin umbrales de tiempo: comparar 8 y 2048
+repeticiones no debe hacer crecer el array de atributos. Se comprueban tanto
+IMPLIED como REQUIRED. El build ejecuta esta regresión antes de exportar la
+extensión. Sobre 2.11.0 stock falló (asignación máxima 1128 -> 66056 bytes);
+con el parche pasó.
+
+El build guarda `cermed-expat.json` junto a la extensión, con versión, SHA del
+parche y SHA del .so. La generación del SBOM exige esa prueba para 2.11.0 y
+verifica que corresponde al binario cargado. Sin manifiesto, con otro parche
+o con otro binario, falla antes de emitir JSON. El SBOM conserva la versión y
+el CPE reales 2.11.0 e incluye la propiedad `cermed:expat-fix-sha256`; no se
+inventa una versión upstream corregida.
+
+El filtro Grype se limita a CVE-2026-137992, namespace nvd:cpe, nombre expat,
+versión 2.11.0 y tipo UnknownPackage. Se aplica dentro del flujo de inventario
+verificado anterior; no debe utilizarse por separado para declarar corregido
+un Expat 2.11.0 stock. Otros CVE y versiones siguen sujetos al escaneo normal.
+Al publicarse una versión upstream corregida, retirar el parche y este filtro.
+No se modifica el evaluador ni se agregan aceptaciones de riesgo residual.
+
+## Validación local
+
+- Los 19 tests de política y evidencia, sintaxis de scripts y git diff --check
+  pasan; el control de evidencia prueba también la entrada principal del SBOM.
+- Se compiló CPython 3.12.16 con la biblioteca Expat corregida. La extensión,
+  ElementTree, el productor de evidencia del build y el SBOM real funcionaron.
+  ldd confirma que la extensión no depende de libexpat del host. Alterar la
+  evidencia hace fallar el inventario sin producir un SBOM.
+- Grype 0.121.0, con base válida del 2026-12-07T06:29:24Z, deja el inventario
+  mínimo de los clientes MariaDB nuevos sin High/Critical/Unknown pendientes
+  y conserva los 18 matches nuevos corregidos en ignoredMatches. El SBOM de la
+  extensión real también queda sin blockers, con el match parcheado conservado.
+- Los controles con MariaDB 11.8.9 y Expat 2.10.0 siguen reportando los cuatro
+  CVE. No son escaneos de las imágenes completas.
+- El build Docker completo, la variante CPython 3.13.18 del proxy y las pruebas
+  de cliente contra MySQL quedan pendientes de CI. No se afirma un deploy.
+
+Evidencia local: /tmp/cermed-mariadb-updated-scan.json,
+/tmp/cermed-mariadb-old-scan.json, /tmp/cermed-expat-native.cdx.json,
+/tmp/cermed-expat-updated-scan.json y /tmp/cermed-expat-old-scan.json.
+
 # OpenSSL oficial de Debian y fin del builder temporal — 2026-12-08
 
 El mensaje del CI contiene el RUN completo y queda truncado antes del código
