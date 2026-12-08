@@ -1,3 +1,50 @@
+# OpenSSL oficial de Debian y fin del builder temporal — 2026-12-08
+
+El mensaje del CI contiene el RUN completo y queda truncado antes del código
+de salida. Aun así se identificó y reprodujo un conflicto determinista en ese
+paso: `apt-get upgrade` ya puede instalar OpenSSL **3.5.10-1~deb13u1**, mientras
+que el comando posterior solicita nuestros .deb **3.5.10-0+cermed20261202**.
+La versión oficial es mayor según dpkg. APT con `-y` y sin allow-downgrades
+rechaza ese reemplazo con exit 100 y el mensaje:
+`Packages were downgraded and -y was used without --allow-downgrades.`
+La línea originaria del CI no fue aportada, por lo que no se afirma que este
+fuera el único fallo de la cadena.
+
+El [tracker oficial de OpenSSL en Debian](https://security-tracker.debian.org/tracker/source-package/openssl)
+y el pool Debian security confirman la disponibilidad de 3.5.10-1~deb13u1 para
+trixie-security. Se instalan libssl3t64, openssl y openssl-provider-legacy desde
+APT y se exige esa versión mínima. mysqlclient obtiene libssl-dev de Debian,
+coherente con el runtime. Python valida la versión cargada usando
+OPENSSL_VERSION_NUMBER >= 0x305000A0: OPENSSL_VERSION_INFO de CPython conserva
+el desglose legacy (3, 5, 0, 10, 0) y comparar solo los tres primeros campos
+rechazaría incorrectamente 3.5.10.
+
+Se elimina el builder OpenSSL de los tres Dockerfile, el manifiesto, los
+scripts de compilación/log y las pruebas específicas de ese runner retirado.
+También se retiran los trece filtros del rebuild local: la corrección queda
+a cargo de los paquetes oficiales y la base de vulnerabilidades del vendor.
+El gate y los restantes filtros no se relajan. Los hashes de la política se
+actualizan y ya no referencian archivos eliminados.
+
+El build ya no compila ni ejecuta las suites de OpenSSL. La caché del CI sigue
+sirviendo para Expat y el resto de etapas; se mantiene el refresco del runtime.
+Se habilita tracing de shell en el RUN de instalación para identificar el
+subcomando exacto si vuelve a fallar. No se habilita allow-downgrades.
+
+Validación local:
+
+- Un inventario APT aislado, sin modificar paquetes del host, reproduce exit
+  100 al solicitar el rebuild viejo y exit 0 al usar la misma versión oficial
+  que figura instalada. Se utilizó download-only y rutas de estado temporales.
+- Los tres .deb oficiales amd64 se descargaron del pool Debian security. Sus
+  dependencias son compatibles con Debian 13; se extrajeron en /tmp y Python
+  cargó OpenSSL 3.5.10 y creó un contexto TLS con hostname checking activo.
+- Pasan las 16 pruebas vigentes del gate, sintaxis Bash y de todos los RUN de
+  los Dockerfile, y git diff --check. Las tres pruebas eliminadas correspondían
+  al runner de compilación que ya no existe.
+- El build completo y los escaneos de las imágenes quedan pendientes de CI;
+  no se afirma que la ejecución de producción ya haya pasado.
+
 # Compatibilidad de acceso administrativo MySQL — 2026-12-01
 
 Se revisó el cambio de `docker-compose-prod.yaml` del commit `75ce25d`:

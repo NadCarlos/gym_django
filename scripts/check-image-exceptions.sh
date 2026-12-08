@@ -8,7 +8,7 @@ for image in "$web" "$proxy"; do
     docker run --rm --read-only --network none --entrypoint sh "$image" -ec '
         test "$(dpkg-query -W -f='"'"'${Version}'"'"' libsqlite3-0)" = "3.54.1-2"
         for package in libssl3t64 openssl openssl-provider-legacy; do
-            test "$(dpkg-query -W -f='"'"'${Version}'"'"' "$package")" = "3.5.10-0+cermed20261202"
+            dpkg --compare-versions "$(dpkg-query -W -f='"'"'${Version}'"'"' "$package")" ge "3.5.10-1~deb13u1"
         done
         for tool in getfacl setfacl chacl nsenter infocmp newgidmap newuidmap; do
             if command -v "$tool" >/dev/null 2>&1; then
@@ -26,14 +26,14 @@ for image in "$web" "$proxy"; do
     docker run --rm --read-only --network none --entrypoint python3 "$image" -c '
 import sqlite3
 import ssl
-assert ssl.OPENSSL_VERSION.startswith("OpenSSL 3.5.10 "), ssl.OPENSSL_VERSION
+assert ssl.OPENSSL_VERSION_NUMBER >= 0x305000A0, ssl.OPENSSL_VERSION
 ssl.create_default_context()
 assert sqlite3.sqlite_version_info == (3, 54, 1), sqlite3.sqlite_version
 with sqlite3.connect(":memory:") as connection:
     connection.execute("CREATE VIRTUAL TABLE probe USING fts5(value, detail=none, prefix=2)")
     connection.executemany("INSERT INTO probe(rowid, value) VALUES (?, ?)", [(-1, "patched"), (1, "parser")])
     assert connection.execute("SELECT count(*) FROM probe WHERE probe MATCH ?", ("pa*",)).fetchone() == (2,)
-print("PASS: patched OpenSSL package versions, Python TLS, SQLite 3.54.1 and FTS5 query.")
+print("PASS: vendor OpenSSL package versions, Python TLS, SQLite 3.54.1 and FTS5 query.")
 '
 done
 docker run --rm --read-only --network none --entrypoint sh "$proxy" -ec '
