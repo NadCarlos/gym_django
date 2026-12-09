@@ -125,8 +125,7 @@ class PacientesToCsv(View):
             pacientes = pacientes.filter(id_sexo=id_sexo)
 
         data = []
-        for paciente in pacientes:
-            rehabilitacion_paciente = pacienteRehabRepo.get_by_paciente_id_item(id_paciente=paciente.id)
+        for paciente in pacientes:                
             tiene_prestacion_activa = (
                 'Prestacion Activa'
                 if paciente.tiene_prestacion_activa
@@ -148,10 +147,11 @@ class PacientesToCsv(View):
                 paciente.id_localidad.nombre if paciente.id_localidad else '',
                 paciente.id_sexo.nombre if paciente.id_sexo else '',
                 tiene_prestacion_activa,
-                rehabilitacion_paciente.vencimiento_certificado,
             ]
             if area == 2:
+                rehabilitacion_paciente = pacienteRehabRepo.get_by_paciente_id_item(id_paciente=paciente.id)
                 row.append(paciente.ultima_situacion or "")
+                row.append(rehabilitacion_paciente.vencimiento_certificado or '')
             data.append(row)
 
         columns = [
@@ -169,10 +169,10 @@ class PacientesToCsv(View):
             'localidad',
             'sexo',
             'Prestacion Activa',
-            'Vencimiento CUD',
         ]
         if area == 2:
             columns.append('Ultima Situacion')
+            columns.append('Vencimiento CUD')
 
         df = pd.DataFrame(data, columns=columns)
 
