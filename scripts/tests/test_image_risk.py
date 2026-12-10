@@ -164,7 +164,7 @@ class RiskPolicyTests(unittest.TestCase):
                     runtime.write_bytes(original)
             read_policy(path, root)
 
-    def test_repository_policy_accepts_authorized_gettext_risk_exactly(self):
+    def test_repository_policy_retires_gettext_exception(self):
         root = Path(__file__).resolve().parents[2]
         policy = read_policy(root / "config/reviewed-image-risk.json", root)
         self.match["vulnerability"].update({
@@ -187,10 +187,51 @@ class RiskPolicyTests(unittest.TestCase):
                     accepted, blocked = evaluate(
                         self.report, policy, role, "sha256:example", "image", self.now,
                     )
-                    self.assertEqual(len(accepted), 1)
-                    self.assertEqual(blocked, [])
+                    self.assertEqual(accepted, [])
+                    self.assertEqual(len(blocked), 1)
+                    self.assertIn("not in the reviewed release policy", blocked[0])
 
-    def test_gettext_acceptance_still_blocks_fix_exploitation_and_other_versions(self):
+    def test_glibc_residual_acceptance_requires_exact_scope_and_no_fix(self):
+        root = Path(__file__).resolve().parents[2]
+        policy = read_policy(root / "config/reviewed-image-risk.json", root)
+        for cve in ("CVE-2026-146837", "CVE-2026-146838"):
+            for role, package, revision, fix_state, expected_block in (
+                ("web", "libc6", "u6", "wont-fix", None),
+                ("web", "libc-bin", "u6", "wont-fix", None),
+                ("web", "libc-l10n", "u6", "wont-fix", None),
+                ("web", "locales", "u6", "wont-fix", None),
+                ("nginx", "libc6", "u6", "wont-fix", None),
+                ("nginx", "libc-bin", "u6", "wont-fix", None),
+                ("nginx", "libc-l10n", "u6", "wont-fix", "not in the reviewed release policy"),
+                ("nginx", "locales", "u6", "wont-fix", "not in the reviewed release policy"),
+                ("mysql", "libc6", "u6", "wont-fix", "not in the reviewed release policy"),
+                ("nginx", "libc6", "u5", "wont-fix", "not in the reviewed release policy"),
+                ("web", "libc6", "u7", "wont-fix", "not in the reviewed release policy"),
+                ("web", "libc6", "u6", "fixed", "fix available"),
+                ("web", "libc6", "u6", "not-fixed", "fix assessment changed"),
+            ):
+                with self.subTest(cve=cve, role=role, package=package, revision=revision,
+                                  fix_state=fix_state):
+                    self.match["artifact"].update({
+                        "name": package, "version": f"2.41-12+deb13{revision}", "type": "deb",
+                    })
+                    self.match["vulnerability"].update({
+                        "id": cve,
+                        "namespace": "debian:distro:debian:13",
+                        "fix": {"state": fix_state, "versions": []},
+                    })
+                    accepted, blocked = evaluate(
+                        self.report, policy, role, "sha256:example", "image", self.now,
+                    )
+                    if expected_block:
+                        self.assertEqual(accepted, [])
+                        self.assertEqual(len(blocked), 1)
+                        self.assertIn(expected_block, blocked[0])
+                    else:
+                        self.assertEqual(len(accepted), 1)
+                        self.assertEqual(blocked, [])
+
+    def test_gettext_findings_still_block_fix_exploitation_and_other_versions(self):
         root = Path(__file__).resolve().parents[2]
         policy = read_policy(root / "config/reviewed-image-risk.json", root)
         self.match["vulnerability"].update({

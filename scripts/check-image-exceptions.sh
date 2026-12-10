@@ -5,7 +5,18 @@ repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 web=${1:?Usage: bash scripts/check-image-exceptions.sh WEB_IMAGE NGINX_IMAGE}
 proxy=${2:?Missing NGINX_IMAGE}
 for image in "$web" "$proxy"; do
+    glibc_packages=(libc6 libc-bin)
+    if [[ "$image" == "$web" ]]; then
+        glibc_packages+=(libc-l10n locales)
+    fi
     docker run --rm --read-only --network none --entrypoint sh "$image" -ec '
+        for package in "$@"; do
+            installed=$(dpkg-query -W -f='"'"'${Version}'"'"' "$package")
+            if ! dpkg --compare-versions "$installed" ge "2.41-12+deb13u6"; then
+                printf "%s: %s %s requires an upgrade to at least 2.41-12+deb13u6\n" "$0" "$package" "$installed" >&2
+                exit 1
+            fi
+        done
         test "$(dpkg-query -W -f='"'"'${Version}'"'"' libsqlite3-0)" = "3.54.1-2"
         for package in libssl3t64 openssl openssl-provider-legacy; do
             dpkg --compare-versions "$(dpkg-query -W -f='"'"'${Version}'"'"' "$package")" ge "3.5.10-1~deb13u1"
@@ -16,7 +27,7 @@ for image in "$web" "$proxy"; do
                 exit 1
             fi
         done
-    '
+    ' "$image" "${glibc_packages[@]}"
     docker run --rm --read-only --network none --entrypoint perl "$image" -e '
         for my $directory (@INC) {
             die "Reevaluate CVE-2026-40558: Net::FTP is installed in $directory\n"

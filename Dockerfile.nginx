@@ -32,6 +32,7 @@ RUN --mount=type=bind,from=patched-sqlite,source=/libsqlite3-0.deb,target=/tmp/l
     set -eux; \
     apt-get update \
     && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends --no-remove libc6 libc-bin \
     # Native runtime libraries of the official Python image, on the same Debian.
     && apt-get install -y --no-install-recommends cron ca-certificates netbase tzdata \
         libbz2-1.0 libdb5.3t64 libffi8 libgdbm6t64 liblzma5 libncursesw6 \
@@ -42,6 +43,9 @@ RUN --mount=type=bind,from=patched-sqlite,source=/libsqlite3-0.deb,target=/tmp/l
         curl nginx-module-acme nginx-module-geoip nginx-module-image-filter \
         nginx-module-njs nginx-module-xslt \
     && dpkg -i /tmp/libsqlite3-0.deb \
+    && for package in libc6 libc-bin; do \
+        dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "$package")" ge '2.41-12+deb13u6' || exit 1; \
+    done \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libssl3t64)" ge '3.5.10-1~deb13u1' \
     && python3 -c 'import sqlite3; assert sqlite3.sqlite_version_info == (3, 54, 1), sqlite3.sqlite_version' \
     && python3 -c 'import ssl; assert ssl.OPENSSL_VERSION_NUMBER >= 0x305000A0, ssl.OPENSSL_VERSION' \

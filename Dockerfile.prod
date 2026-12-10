@@ -36,7 +36,9 @@ RUN --mount=type=bind,from=patched-sqlite,source=/libsqlite3-0.deb,target=/tmp/l
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends default-mysql-client cron locales ca-certificates \
         libssl3t64 openssl openssl-provider-legacy \
-    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc6)" ge '2.41-12+deb13u5' \
+    && for package in libc6 libc-bin libc-l10n locales; do \
+        dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "$package")" ge '2.41-12+deb13u6' || exit 1; \
+    done \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libmariadb3)" eq '1:11.8.10+maria~deb13' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libssl3t64)" ge '3.5.10-1~deb13u1' \
     && sed -i '/es_AR.UTF-8/s/^# //g' /etc/locale.gen \

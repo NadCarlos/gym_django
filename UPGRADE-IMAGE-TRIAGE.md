@@ -311,6 +311,31 @@ para ese CVE y sus roles. Las restricciones comprobadas de LANGUAGE/LANG/LC_ALL
 siguen vigentes. **glibc no queda parcheada** por este cambio. Las pruebas
 siguen bloqueando versiones distintas, explotación conocida y cualquier fix.
 
+### Actualización de seguridad DSA-6693-1
+
+[Debian corrigió CVE-2026-84243 y CVE-2026-136270 en Trixie](https://security-tracker.debian.org/tracker/DSA-6693-1).
+La imagen de Nginx solicita explícitamente la actualización de `libc6` y
+`libc-bin`, sin permitir que APT retire paquetes. Las imágenes de web y Nginx
+requieren `2.41-12+deb13u6` o superior durante el build y en la comprobación de
+las imágenes finales. En web también se verifican `libc-l10n` y `locales`.
+
+Se retira la aceptación anterior de CVE-2026-84243.
+
+### Riesgo residual aprobado el 10 de diciembre de 2026
+
+El usuario autorizó aceptar únicamente CVE-2026-146837 y CVE-2026-146838
+como riesgo residual. El informe de CI del 9 de diciembre registra ambos
+como `High`, `wont-fix` y sin versión de corrección ni explotación conocida
+en el escáner. El informe de web ya corresponde a glibc u6; el de Nginx
+corresponde a u5 y no queda cubierto por esta aceptación.
+
+La regla se limita a paquetes Debian 13 en la versión exacta
+`2.41-12+deb13u6`: `libc6` y `libc-bin` en web y Nginx, y
+`libc-l10n` y `locales` solo en web. Los resultados permanecen visibles
+en Grype. La regla no parchea las vulnerabilidades ni se aplica si cambia
+el estado de corrección, se conoce explotación o aparece una corrección.
+Otras versiones y otros hallazgos no quedan cubiertos.
+
 ## MySQL / Oracle: canal FIPS incorrecto
 
 Se revisaron los RPM oficiales openssl y openssl-libs
