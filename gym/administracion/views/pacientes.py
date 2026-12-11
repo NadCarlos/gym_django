@@ -155,7 +155,6 @@ class PacientesToCsv(View):
                     (rehabilitacion_paciente.vencimiento_certificado or '')
                     if rehabilitacion_paciente is not None else ''
                 )
-                # Changes to see if it makes something
             data.append(row)
 
         columns = [
