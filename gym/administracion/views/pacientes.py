@@ -151,10 +151,7 @@ class PacientesToCsv(View):
             if area == 2:
                 rehabilitacion_paciente = pacienteRehabRepo.get_by_paciente_id_item(id_paciente=paciente.id)
                 row.append(paciente.ultima_situacion or "")
-                row.append(
-                    (rehabilitacion_paciente.vencimiento_certificado or '')
-                    if rehabilitacion_paciente is not None else ''
-                )
+                row.append(rehabilitacion_paciente.vencimiento_certificado or '')
             data.append(row)
 
         columns = [
