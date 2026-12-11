@@ -1,11 +1,14 @@
 from datetime import date
+from io import BytesIO
+from zipfile import ZipFile
+from xml.etree import ElementTree
 
 from django import forms
 from django.apps import apps
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.test import TestCase
+from django.test import RequestFactory, TestCase
 
 from administracion.models import (
     Area,
@@ -77,6 +80,26 @@ class PatientExportQueryTests(TestCase):
                 )
                 for paciente in pacientes
             ]
+
+    def test_rehab_export_without_active_rehab_record_leaves_cud_empty(self):
+        from administracion.views.pacientes import PacientesToCsv
+
+        area = Area.objects.create(id=2, nombre="Rehabilitacion")
+        PacienteArea.objects.create(
+            id_paciente=self.paciente,
+            id_area=area,
+            id_usuario=self.user,
+        )
+
+        response = PacientesToCsv().get(RequestFactory().get("/"), "True", 2)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("pacientes_rehabilitacion.xlsx", response["Content-Disposition"])
+        with ZipFile(BytesIO(response.content)) as workbook:
+            sheet = ElementTree.fromstring(workbook.read("xl/worksheets/sheet1.xml"))
+        ns = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+        self.assertIsNotNone(sheet.find(".//s:c[@r='A2']", ns))
+        self.assertIsNone(sheet.find(".//s:c[@r='P2']/s:v", ns))
 
 
 class DateFieldValidationTests(TestCase):
